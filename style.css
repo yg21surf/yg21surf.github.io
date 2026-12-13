@@ -290,6 +290,67 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-size: var(--text-note);
 }
 
+/* The daily log after the films: six posts read like a contact sheet. */
+.feed { padding-bottom: var(--space-12); }
+
+.feed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.feed-head h2 { font-size: var(--text-section); }
+
+.feed-handle {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--space-1) / 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed-grid a {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  background: var(--surface);
+}
+
+.feed-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s ease;
+}
+
+.feed-grid a:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.feed-type {
+  position: absolute;
+  top: calc(var(--space-1) / 2);
+  right: calc(var(--space-1) / 2);
+  padding: 0 calc(var(--space-1) / 2);
+  color: var(--paper);
+  background: var(--ink);
+  font-size: var(--text-note);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+}
+
 .closing {
   color-scheme: light;
   padding-block: var(--space-8) var(--space-3);
@@ -360,6 +421,8 @@ footer small { font-size: var(--text-note); }
 @media (hover: hover) {
   .contact-link:hover, .hero-toggle:hover { color: var(--ink); background: #d8d8d8; }
   .work-play:hover span { background: var(--surface); }
+  .feed-grid a:hover img { opacity: 0.8; }
+  .feed-handle:hover { color: var(--paper); }
   .closing .contact-link:hover { color: var(--paper); background: var(--surface); }
 }
 
@@ -385,6 +448,8 @@ footer small { font-size: var(--text-note); }
   .work--desktop-row-3 { grid-row: 3; }
   .work--desktop-row-4 { grid-row: 4; }
   .work--desktop-row-5 { grid-row: 5; }
+  .feed-head { margin-bottom: var(--space-4); }
+  .feed-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); }
   .closing { padding-top: var(--space-12); }
   .profile-name { grid-column: 1 / span 5; }
   .profile-copy { grid-column: 6 / -1; }
@@ -404,4 +469,5 @@ footer small { font-size: var(--text-note); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-toggle { display: none; }
+  .feed-grid img { transition: none; }
 }

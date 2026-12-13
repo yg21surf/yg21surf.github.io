@@ -1,0 +1,72 @@
+{
+ "username": "yugoabe21",
+ "profile": "https://www.instagram.com/yugoabe21/",
+ "posts": [
+  {
+   "id": "17958604251268258",
+   "url": "https://www.instagram.com/reel/Dftv605BTVZ/",
+   "type": "video",
+   "caption": "Behind the scene",
+   "date": "2026-11-14",
+   "image": "assets/ig/17958604251268258.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(156,108,68)"
+  },
+  {
+   "id": "18002047962009826",
+   "url": "https://www.instagram.com/p/DfMgkc0ox-h/",
+   "type": "carousel",
+   "caption": "Baia🩸📸",
+   "date": "2026-11-01",
+   "image": "assets/ig/18002047962009826.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(35,68,81)"
+  },
+  {
+   "id": "18179467366453378",
+   "url": "https://www.instagram.com/p/De6S74kIwKy/",
+   "type": "carousel",
+   "caption": "A LITTLE FICTION🩸🎨",
+   "date": "2026-10-25",
+   "image": "assets/ig/18179467366453378.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(89,53,49)"
+  },
+  {
+   "id": "18115815122473181",
+   "url": "https://www.instagram.com/p/DebLO7uI_wG/",
+   "type": "carousel",
+   "caption": "dump",
+   "date": "2026-10-13",
+   "image": "assets/ig/18115815122473181.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(84,124,140)"
+  },
+  {
+   "id": "17896679898672971",
+   "url": "https://www.instagram.com/reel/DeHuxzMBcyS/",
+   "type": "video",
+   "caption": "What do you do for work?",
+   "date": "2026-10-05",
+   "image": "assets/ig/17896679898672971.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(120,168,164)"
+  },
+  {
+   "id": "18408169183082139",
+   "url": "https://www.instagram.com/p/DcYOKQZI5qy/",
+   "type": "carousel",
+   "caption": "CONTRAST🌎🎨",
+   "date": "2026-08-23",
+   "image": "assets/ig/18408169183082139.jpg",
+   "width": 700,
+   "height": 700,
+   "color": "rgb(46,69,81)"
+  }
+ ]
+}
