@@ -20,7 +20,7 @@
 <body>
   <a class="skip-link" href="#films" lang="en">Skip to films</a>
   <main>
-    <header class="intro shell">
+    <header class="intro">
       <div class="identity" lang="en">
         <h1>Yugo Abe</h1>
         <div class="identity-details">
@@ -44,7 +44,10 @@
     </header>
 
     <section class="films shell" id="films" aria-labelledby="films-title">
-      <h2 id="films-title" lang="en">Selected films</h2>
+      <div class="chapter-head">
+        <h2 id="films-title" lang="en">Selected films</h2>
+        <p class="chapter-count" lang="en">6 films</p>
+      </div>
       <div class="film-grid">
         <figure class="work work--wide">
           <div class="work-media">
@@ -52,7 +55,10 @@
             <button class="work-play" type="button" aria-controls="secret-scan" aria-label="Play SECRET Brand film" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="secret-scan-title" lang="en">SECRET</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">01</span>
+              <h3 id="secret-scan-title" lang="en">SECRET</h3>
+            </div>
             <time datetime="PT31S">0:31</time>
             <p class="work-description" id="secret-scan-description"><span>ブランドフィルム</span><span lang="en">Brand film</span></p>
           </figcaption>
@@ -64,7 +70,10 @@
             <button class="work-play" type="button" aria-controls="msc-bellissima" aria-label="Play MSC Bellissima Cruise ship film" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="msc-bellissima-title" lang="en">MSC Bellissima</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">02</span>
+              <h3 id="msc-bellissima-title" lang="en">MSC Bellissima</h3>
+            </div>
             <time datetime="PT1M20S">1:20</time>
             <p class="work-description" id="msc-bellissima-description"><span>クルーズ船の PV</span><span lang="en">Cruise ship film</span></p>
           </figcaption>
@@ -76,7 +85,10 @@
             <button class="work-play" type="button" aria-controls="sti-foods" aria-label="Play STI Foods Corporate film" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="sti-foods-title" lang="en">STI Foods</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">03</span>
+              <h3 id="sti-foods-title" lang="en">STI Foods</h3>
+            </div>
             <time datetime="PT1M2S">1:02</time>
             <p class="work-description" id="sti-foods-description"><span>企業 PV</span><span lang="en">Corporate film</span></p>
           </figcaption>
@@ -88,7 +100,10 @@
             <button class="work-play" type="button" aria-controls="eiki-30s" aria-label="Play EIKI Restaurant film" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="eiki-30s-title" lang="en">EIKI</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">04</span>
+              <h3 id="eiki-30s-title" lang="en">EIKI</h3>
+            </div>
             <time datetime="PT29S">0:29</time>
             <p class="work-description" id="eiki-30s-description"><span>レストランの紹介映像</span><span lang="en">Restaurant film</span></p>
           </figcaption>
@@ -100,7 +115,10 @@
             <button class="work-play" type="button" aria-controls="shinshin-roomtour" aria-label="Play 新進建設 Room tour" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="shinshin-roomtour-title" lang="ja">新進建設</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">05</span>
+              <h3 id="shinshin-roomtour-title" lang="ja">新進建設</h3>
+            </div>
             <time datetime="PT1M16S">1:16</time>
             <p class="work-description" id="shinshin-roomtour-description"><span>ルームツアー</span><span lang="en">Room tour</span></p>
           </figcaption>
@@ -112,7 +130,10 @@
             <button class="work-play" type="button" aria-controls="revi-cm" aria-label="Play REVI Billboard ad" hidden lang="en"><span>Play</span></button>
           </div>
           <figcaption>
-            <h3 id="revi-cm-title" lang="en">REVI</h3>
+            <div class="work-heading">
+              <span class="work-number" lang="en">06</span>
+              <h3 id="revi-cm-title" lang="en">REVI</h3>
+            </div>
             <time datetime="PT15S">0:15</time>
             <p class="work-description" id="revi-cm-description"><span>ビジョン広告の CM</span><span lang="en">Billboard ad</span></p>
           </figcaption>
@@ -122,7 +143,10 @@
     </section>
 
     <section class="archive shell" id="archive" aria-labelledby="archive-title">
-      <h2 id="archive-title" lang="en">Archive</h2>
+      <div class="chapter-head">
+        <h2 id="archive-title" lang="en">Archive</h2>
+        <p class="chapter-count" lang="en">23 films</p>
+      </div>
       <section class="shelf" aria-labelledby="shelf-nightlife">
         <div class="shelf-head">
           <h3 id="shelf-nightlife" lang="en">Nightlife</h3>
@@ -453,6 +477,11 @@
           </div>
         </section>
 
+      </div>
+    </div>
+
+    <div class="end-credits">
+      <div class="shell">
         <section class="contact" aria-labelledby="contact-title">
           <h2 id="contact-title" lang="en">Contact</h2>
           <nav class="contact-links" aria-label="Contact" lang="en">
@@ -465,6 +494,11 @@
       </div>
     </div>
   </main>
+
+  <nav class="mobile-contact" aria-label="Contact" lang="en" hidden>
+    <a href="https://line.me/ti/p/Hazq-QVFkk" aria-label="LINE で連絡する">LINE</a>
+    <a href="https://instagram.com/yuuuugov" aria-label="Instagram @yuuuugov">Instagram</a>
+  </nav>
 
   <dialog class="player" aria-labelledby="player-title" lang="ja">
     <div class="player-frame">
@@ -486,16 +520,70 @@
       const player = dialog.querySelector('video');
       const films = [...works, player];
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const connection = navigator.connection;
+      let preview = null;
       let heroVisible = true;
       let heroPausedByUser = false;
 
       const playHero = () => {
-        if (motion.matches || !heroVisible || heroPausedByUser || document.hidden || films.some(video => !video.paused)) return;
+        if (motion.matches || !heroVisible || heroPausedByUser || document.hidden || dialog.open || preview || films.some(video => !video.paused)) return;
         if (!hero.getAttribute('src')) hero.src = hero.dataset.src;
         hero.play().catch(() => {}); // A blocked autoplay leaves the poster and manual play button.
       };
 
+      // A preview is created only on a capable pointer, then unloaded when it is no longer useful.
+      const stopPreview = (resumeHero = true) => {
+        if (!preview) return;
+        const { button, video } = preview;
+        preview = null;
+        previewObserver?.unobserve(button);
+        button.classList.remove('is-previewing');
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.remove();
+        if (resumeHero) playHero();
+      };
+      const previewObserver = 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (preview?.button === entry.target && !entry.isIntersecting) stopPreview();
+          });
+        })
+        : null;
+      const canPreview = () => hover.matches && !motion.matches && !connection?.saveData
+        && !document.hidden && !dialog.open && !films.some(video => !video.paused);
+      const startPreview = button => {
+        if (!canPreview() || preview?.button === button) return;
+        stopPreview(false);
+        hero.pause();
+        const video = document.createElement('video');
+        video.className = 'reel-preview';
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.setAttribute('aria-hidden', 'true');
+        video.tabIndex = -1;
+        video.width = button.dataset.width;
+        video.height = button.dataset.height;
+        preview = { button, video };
+        video.addEventListener('playing', () => {
+          if (preview?.video !== video) return;
+          if (canPreview()) button.classList.add('is-previewing');
+          else stopPreview();
+        });
+        video.addEventListener('error', () => { if (preview?.video === video) stopPreview(); });
+        button.insertBefore(video, button.querySelector('.reel-play'));
+        previewObserver?.observe(button);
+        video.src = `assets/works/${button.dataset.film}.mp4`;
+        video.play().catch(() => { if (preview?.video === video) stopPreview(); });
+      };
+
       const setMotion = () => {
+        stopPreview(false);
         toggle.hidden = motion.matches;
         if (motion.matches) {
           hero.pause();
@@ -508,6 +596,12 @@
 
       [hero, ...films].forEach(video => {
         video.addEventListener('play', () => {
+          // A queued hero autoplay must not take over a preview or a requested film.
+          if (video === hero && (preview || dialog.open || films.some(film => !film.paused))) {
+            hero.pause();
+            return;
+          }
+          stopPreview(false);
           [hero, ...films].forEach(other => { if (other !== video) other.pause(); });
         });
       });
@@ -550,6 +644,7 @@
         video.controls = false;
         button.hidden = false;
         button.addEventListener('click', () => {
+          stopPreview(false);
           if (video.error) video.load();
           mobileFullscreen = window.innerWidth < 700;
           const nativeFullscreen = mobileFullscreen && typeof video.webkitEnterFullscreen === 'function';
@@ -592,7 +687,14 @@
       const playerTitle = dialog.querySelector('.player-title');
       const playerDescription = dialog.querySelector('.player-description');
       document.querySelectorAll('.reel-open').forEach(button => {
+        button.addEventListener('pointerenter', event => {
+          if (event.pointerType !== 'touch') startPreview(button);
+        });
+        const leavePreview = () => { if (preview?.button === button) stopPreview(); };
+        button.addEventListener('pointerleave', leavePreview);
+        button.addEventListener('pointercancel', leavePreview);
         button.addEventListener('click', () => {
+          stopPreview(false);
           const reel = button.closest('.reel');
           const film = button.dataset.film;
           playerTitle.textContent = reel.querySelector('h4').textContent;
@@ -624,6 +726,7 @@
         heroPausedByUser = !hero.paused;
         if (heroPausedByUser) hero.pause();
         else {
+          stopPreview(false);
           films.forEach(video => video.pause());
           if (hero.error) hero.load();
           playHero();
@@ -638,8 +741,17 @@
         }, { threshold: 0 }).observe(hero);
       }
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) [hero, ...films].forEach(video => video.pause());
+        if (document.hidden) {
+          stopPreview(false);
+          [hero, ...films].forEach(video => video.pause());
+        }
         else playHero();
+      });
+      hover.addEventListener('change', () => { if (!canPreview()) stopPreview(); });
+      connection?.addEventListener('change', () => { if (!canPreview()) stopPreview(); });
+      window.addEventListener('pagehide', () => {
+        stopPreview(false);
+        [hero, ...films].forEach(video => video.pause());
       });
       motion.addEventListener('change', setMotion);
       setMotion();
@@ -724,6 +836,65 @@
           section.hidden = false;
         })
         .catch(() => {}); // Without a feed the section stays hidden.
+    })();
+  </script>
+  <script>
+    // Each chapter, film and shelf enters once; without observers the page stays visible.
+    (() => {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (motion.matches || !('IntersectionObserver' in window)) return;
+      const targets = [...document.querySelectorAll('.chapter-head, .feed-head, .work, .shelf')];
+      const reveal = target => {
+        target.classList.add('is-revealed');
+        observer.unobserve(target);
+      };
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => { if (entry.isIntersecting) reveal(entry.target); });
+      }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
+      targets.forEach(target => {
+        observer.observe(target);
+        target.classList.add('reveal-pending');
+      });
+      document.addEventListener('focusin', event => {
+        const target = event.target.closest('.reveal-pending');
+        if (target) reveal(target);
+      });
+      motion.addEventListener('change', () => {
+        if (!motion.matches) return;
+        targets.forEach(reveal);
+        observer.disconnect();
+      });
+    })();
+  </script>
+  <script>
+    // Keep the phone contact bar between the opening reel and the end card.
+    (() => {
+      const bar = document.querySelector('.mobile-contact');
+      const hero = document.querySelector('.hero-film');
+      const endCard = document.querySelector('.end-credits');
+      const dialog = document.querySelector('.player');
+      if (!bar || !hero || !endCard) return;
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        bar.hidden = !(window.innerWidth < 700
+          && hero.getBoundingClientRect().bottom <= 0
+          && endCard.getBoundingClientRect().top > window.innerHeight
+          && !dialog.open && !document.fullscreenElement);
+      };
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(update, { threshold: 0 });
+        observer.observe(hero);
+        observer.observe(endCard);
+      } else {
+        window.addEventListener('scroll', schedule, { passive: true });
+      }
+      new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+      document.addEventListener('fullscreenchange', update);
+      window.addEventListener('resize', schedule);
+      window.addEventListener('pageshow', update);
+      update();
     })();
   </script>
 </body>
