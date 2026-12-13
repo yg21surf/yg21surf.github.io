@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Yugo Abe | Video Director</title>
+  <meta name="description" content="東京を拠点に、企画から撮影、編集、色の仕上げまでを一人で手がける映像ディレクター。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yugo Abe | Video Director">
+  <meta property="og:description" content="東京を拠点に、企画から撮影、編集、色の仕上げまでを一人で手がける映像ディレクター。">
+  <meta property="og:image" content="https://yg21surf.github.io/assets/posters/hero.jpg">
+  <meta property="og:url" content="https://yg21surf.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=Zen+Old+Mincho:wght@400&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#films" lang="en">Skip to films</a>
+  <main>
+    <header class="intro shell">
+      <div class="identity" lang="en">
+        <h1>Yugo Abe</h1>
+        <div class="identity-details">
+          <p>Video Director</p>
+          <p>Tokyo</p>
+        </div>
+      </div>
+
+      <div class="hero-film">
+        <!-- No src until motion preferences are checked. Without JS, the poster remains. -->
+        <video id="hero" width="1920" height="1080" autoplay muted loop playsinline preload="none"
+          poster="assets/posters/hero.jpg" data-src="assets/hero-loop.mp4" aria-label="Yugo Abe film reel" lang="en"></video>
+        <button class="hero-toggle" type="button" aria-controls="hero" hidden lang="en">Play reel</button>
+      </div>
+
+      <nav class="contact-links intro-contact" aria-label="Contact" lang="en">
+        <!-- LINE_URL を設定して次行のコメントを解除すると、LINE が主ボタン、Instagram が二番目に戻ります。 -->
+        <!-- <a class="contact-link" href="LINE_URL">LINE</a> -->
+        <a class="contact-link contact-link--instagram" href="https://instagram.com/yuuuugov" aria-label="Instagram @yuuuugov">@yuuuugov</a>
+        <a class="contact-link contact-link--mail" href="mailto:yg.21.surf@gmail.com">Mail</a>
+      </nav>
+    </header>
+
+    <section class="films shell" id="films" aria-labelledby="films-title">
+      <h2 id="films-title" lang="en">Selected films</h2>
+      <div class="film-grid">
+        <figure class="work work--desktop-row-1 work--wide">
+          <div class="work-media">
+            <video id="secret-scan" width="1920" height="1080" src="assets/works/secret-scan.mp4" poster="assets/posters/secret-scan.jpg" preload="none" playsinline controls aria-labelledby="secret-scan-title secret-scan-description"></video>
+            <button class="work-play" type="button" aria-controls="secret-scan" aria-label="Play SECRET Brand film" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="secret-scan-title" lang="en">SECRET</h3>
+            <time datetime="PT31S">0:31</time>
+            <p class="work-description" id="secret-scan-description"><span>ブランドフィルム</span><span lang="en">Brand film</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-1 work--portrait">
+          <div class="work-media">
+            <video id="baia-dj-papis" width="1080" height="1920" src="assets/works/baia-dj-papis.mp4" poster="assets/posters/baia-dj-papis.jpg" preload="none" playsinline controls aria-labelledby="baia-dj-papis-title baia-dj-papis-description"></video>
+            <button class="work-play" type="button" aria-controls="baia-dj-papis" aria-label="Play BAIA DJ Papis" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="baia-dj-papis-title" lang="en">BAIA</h3>
+            <time datetime="PT30S">0:30</time>
+            <p class="work-description" id="baia-dj-papis-description"><span>DJ 紹介<wbr><span class="phrase">（DJ Papis）</span></span><span lang="en">DJ feature</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-3 work--portrait">
+          <div class="work-media">
+            <video id="secret-maaya" width="1080" height="1920" src="assets/works/secret-maaya.mp4" poster="assets/posters/secret-maaya.jpg" preload="none" playsinline controls aria-labelledby="secret-maaya-title secret-maaya-description"></video>
+            <button class="work-play" type="button" aria-controls="secret-maaya" aria-label="Play SECRET Fashion film" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="secret-maaya-title" lang="en">SECRET</h3>
+            <time datetime="PT22S">0:22</time>
+            <p class="work-description" id="secret-maaya-description"><span>ファッション</span><span lang="en">Fashion film</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-2 work--wide">
+          <div class="work-media">
+            <video id="eiki-30s" width="1920" height="1080" src="assets/works/eiki-30s.mp4" poster="assets/posters/eiki-30s.jpg" preload="none" playsinline controls aria-labelledby="eiki-30s-title eiki-30s-description"></video>
+            <button class="work-play" type="button" aria-controls="eiki-30s" aria-label="Play EIKI Restaurant film" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="eiki-30s-title" lang="en">EIKI</h3>
+            <time datetime="PT28S">0:28</time>
+            <p class="work-description" id="eiki-30s-description"><span>レストランの紹介映像</span><span lang="en">Restaurant film</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-2 work--portrait">
+          <div class="work-media">
+            <video id="baia-dj-bisi" width="1080" height="1920" src="assets/works/baia-dj-bisi.mp4" poster="assets/posters/baia-dj-bisi.jpg" preload="none" playsinline controls aria-labelledby="baia-dj-bisi-title baia-dj-bisi-description"></video>
+            <button class="work-play" type="button" aria-controls="baia-dj-bisi" aria-label="Play BAIA DJ BISI" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="baia-dj-bisi-title" lang="en">BAIA</h3>
+            <time datetime="PT32S">0:32</time>
+            <p class="work-description" id="baia-dj-bisi-description"><span>DJ 紹介<wbr><span class="phrase">（DJ BISI）</span></span><span lang="en">DJ feature</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-5 work--portrait work--closing-last">
+          <div class="work-media">
+            <video id="eiki-vertical" width="1080" height="1920" src="assets/works/eiki-vertical.mp4" poster="assets/posters/eiki-vertical.jpg" preload="none" playsinline controls aria-labelledby="eiki-vertical-title eiki-vertical-description"></video>
+            <button class="work-play" type="button" aria-controls="eiki-vertical" aria-label="Play EIKI Reel" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="eiki-vertical-title" lang="en">EIKI</h3>
+            <time datetime="PT30S">0:30</time>
+            <p class="work-description" id="eiki-vertical-description"><span>リール</span><span lang="en">Reel</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-3 work--wide">
+          <div class="work-media">
+            <video id="shinshin-roomtour" width="1920" height="1080" src="assets/works/shinshin-roomtour.mp4" poster="assets/posters/shinshin-roomtour.jpg" preload="none" playsinline controls aria-labelledby="shinshin-roomtour-title shinshin-roomtour-description"></video>
+            <button class="work-play" type="button" aria-controls="shinshin-roomtour" aria-label="Play 新進建設 Room tour" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="shinshin-roomtour-title">新進建設</h3>
+            <time datetime="PT56S">0:56</time>
+            <p class="work-description" id="shinshin-roomtour-description"><span>ルームツアー</span><span lang="en">Room tour</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-4 work--portrait">
+          <div class="work-media">
+            <video id="baia-flyer" width="1080" height="1920" src="assets/works/baia-flyer.mp4" poster="assets/posters/baia-flyer.jpg" preload="none" playsinline controls aria-labelledby="baia-flyer-title baia-flyer-description"></video>
+            <button class="work-play" type="button" aria-controls="baia-flyer" aria-label="Play BAIA Event promo" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="baia-flyer-title" lang="en">BAIA</h3>
+            <time datetime="PT31S">0:31</time>
+            <p class="work-description" id="baia-flyer-description"><span>イベント告知</span><span lang="en">Event promo</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-5 work--portrait work--closing-first">
+          <div class="work-media">
+            <video id="secret-case" width="1080" height="1920" src="assets/works/secret-case.mp4" poster="assets/posters/secret-case.jpg" preload="none" playsinline controls aria-labelledby="secret-case-title secret-case-description"></video>
+            <button class="work-play" type="button" aria-controls="secret-case" aria-label="Play SECRET Teaser" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="secret-case-title" lang="en">SECRET</h3>
+            <time datetime="PT16S">0:16</time>
+            <p class="work-description" id="secret-case-description"><span>ティザー</span><span lang="en">Teaser</span></p>
+          </figcaption>
+        </figure>
+
+        <figure class="work work--desktop-row-4 work--wide">
+          <div class="work-media">
+            <video id="baia-headshot" width="1920" height="1080" src="assets/works/baia-headshot.mp4" poster="assets/posters/baia-headshot.jpg" preload="none" playsinline controls aria-labelledby="baia-headshot-title baia-headshot-description"></video>
+            <button class="work-play" type="button" aria-controls="baia-headshot" aria-label="Play BAIA Promo" hidden lang="en"><span>Play</span></button>
+          </div>
+          <figcaption>
+            <h3 id="baia-headshot-title" lang="en">BAIA</h3>
+            <time datetime="PT10S">0:10</time>
+            <p class="work-description" id="baia-headshot-description"><span>プロモーション</span><span lang="en">Promo</span></p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="closing">
+      <div class="shell">
+        <section class="profile" aria-labelledby="profile-title">
+          <div class="profile-name">
+            <h2 id="profile-title" lang="en">Yugo Abe</h2>
+            <p>安部 優吾</p>
+          </div>
+          <div class="profile-copy">
+            <p lang="ja"><span class="phrase">東京を拠点に、</span><wbr><span class="phrase">企画から</span><wbr><span class="phrase">撮影、</span><wbr><span class="phrase">編集、</span><wbr><span class="phrase">色の仕上げまでを</span><wbr><span class="phrase">一人で手がける</span><wbr><span class="phrase">映像ディレクター。</span></p>
+            <p lang="en">A Tokyo-based video director who handles every step, from planning and shooting to editing and color.</p>
+            <dl class="services">
+              <div><dt lang="en">Video production</dt><dd>映像制作</dd></div>
+              <div><dt lang="en">Photography</dt><dd>写真撮影</dd></div>
+              <div><dt lang="en">Social media</dt><dd>SNS 運用</dd></div>
+              <div><dt lang="en">AI video</dt><dd>AI 映像</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title" lang="en">Contact</h2>
+          <nav class="contact-links" aria-label="Contact" lang="en">
+            <!-- LINE_URL を設定して次行のコメントを解除すると、LINE が主ボタン、Instagram が二番目に戻ります。 -->
+            <!-- <a class="contact-link" href="LINE_URL">LINE</a> -->
+            <a class="contact-link contact-link--instagram" href="https://instagram.com/yuuuugov" aria-label="Instagram @yuuuugov">@yuuuugov</a>
+            <a class="contact-link contact-link--mail" href="mailto:yg.21.surf@gmail.com">Mail</a>
+          </nav>
+        </section>
+        <footer lang="en"><small>© 2026 Yugo Abe</small></footer>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const hero = document.querySelector('#hero');
+      const toggle = document.querySelector('.hero-toggle');
+      const works = [...document.querySelectorAll('.work video')];
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let heroVisible = true;
+      let heroPausedByUser = false;
+
+      const playHero = () => {
+        if (motion.matches || !heroVisible || heroPausedByUser || document.hidden || works.some(video => !video.paused)) return;
+        if (!hero.getAttribute('src')) hero.src = hero.dataset.src;
+        hero.play().catch(() => {}); // A blocked autoplay leaves the poster and manual play button.
+      };
+
+      const setMotion = () => {
+        toggle.hidden = motion.matches;
+        if (motion.matches) {
+          hero.pause();
+          hero.removeAttribute('src');
+          hero.load(); // Restore the poster, including when the setting changes during playback.
+        } else {
+          playHero();
+        }
+      };
+
+      [hero, ...works].forEach(video => {
+        video.addEventListener('play', () => {
+          [hero, ...works].forEach(other => { if (other !== video) other.pause(); });
+        });
+      });
+
+      works.forEach(video => {
+        const button = video.nextElementSibling;
+        let mobileFullscreen = false;
+        let standardFullscreenEntered = false;
+
+        const restoreButton = () => {
+          const hadFocus = document.activeElement === video;
+          video.controls = false;
+          button.hidden = false;
+          if (hadFocus) button.focus();
+        };
+
+        const stopFullscreen = () => {
+          if (!mobileFullscreen) return;
+          mobileFullscreen = false;
+          standardFullscreenEntered = false;
+          video.pause();
+          video.playsInline = true;
+          restoreButton();
+        };
+
+        const retry = () => {
+          stopFullscreen();
+          restoreButton();
+          button.querySelector('span').textContent = 'Retry';
+          button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^(Play|Retry)/, 'Retry'));
+        };
+
+        document.addEventListener('fullscreenchange', () => {
+          if (!mobileFullscreen) return;
+          if (document.fullscreenElement === video) standardFullscreenEntered = true;
+          else if (standardFullscreenEntered) stopFullscreen();
+        });
+        video.addEventListener('webkitendfullscreen', stopFullscreen);
+
+        video.controls = false;
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          if (video.error) video.load();
+          mobileFullscreen = window.innerWidth < 700;
+          const nativeFullscreen = mobileFullscreen && typeof video.webkitEnterFullscreen === 'function';
+          // iPhone also enters its native player on the first play while metadata loads.
+          video.playsInline = !nativeFullscreen;
+          video.muted = false;
+          video.controls = true;
+          button.hidden = true;
+          video.focus();
+          const playback = video.play();
+
+          // Request in the tap handler, before awaiting play(), to keep user activation.
+          if (mobileFullscreen) {
+            if (nativeFullscreen) {
+              try {
+                video.webkitEnterFullscreen();
+              } catch {
+                // A first tap can precede loadedmetadata because videos use preload="none".
+                playback.then(() => {
+                  if (mobileFullscreen && !video.paused && !video.webkitDisplayingFullscreen) video.webkitEnterFullscreen();
+                }).catch(error => {
+                  if (error.name !== 'AbortError' && mobileFullscreen) retry();
+                });
+              }
+            } else if (typeof video.requestFullscreen === 'function') {
+              video.requestFullscreen().catch(() => { if (mobileFullscreen) retry(); });
+            } else {
+              retry();
+            }
+          }
+
+          playback.catch(error => {
+            if (error.name === 'AbortError') return; // Another selected film may interrupt this one.
+            retry();
+          });
+        });
+      });
+
+      hero.addEventListener('play', () => { toggle.textContent = 'Pause reel'; });
+      hero.addEventListener('pause', () => { toggle.textContent = 'Play reel'; });
+      toggle.addEventListener('click', () => {
+        heroPausedByUser = !hero.paused;
+        if (heroPausedByUser) hero.pause();
+        else {
+          works.forEach(video => video.pause());
+          if (hero.error) hero.load();
+          playHero();
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          heroVisible = entry.isIntersecting;
+          if (heroVisible) playHero();
+          else hero.pause();
+        }, { threshold: 0 }).observe(hero);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) [hero, ...works].forEach(video => video.pause());
+        else playHero();
+      });
+      motion.addEventListener('change', setMotion);
+      setMotion();
+    })();
+  </script>
+</body>
+</html>
