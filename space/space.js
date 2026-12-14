@@ -526,7 +526,7 @@ function seedRandom(seed = 21) {
   };
 }
 
-async function createWorld(THREE, GLTFLoader, RoomEnvironment) {
+async function createWorld(THREE, GLTFLoader, RoomEnvironment, DRACOLoader) {
   const renderer = new THREE.WebGLRenderer({ canvas: ui['scene'], antialias: !state.mobile, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(SCENE.background);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -555,18 +555,24 @@ async function createWorld(THREE, GLTFLoader, RoomEnvironment) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environmentTarget = pmrem.fromScene(environment, 0.04);
   scene.environment = environmentTarget.texture;
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.2;
   environment.dispose();
   pmrem.dispose();
-  scene.add(new THREE.HemisphereLight(0xe5ebe8, SCENE.green, 1.6));
-  const key = new THREE.DirectionalLight(0xfff7e7, 2.5);
-  key.position.set(4, 7, -3);
-  scene.add(key, key.target);
+  // Only the astronaut takes light. A side-on sun, a blue earth bounce from below and a cool
+  // rim from ahead keep the white suit from flattening and let its folds read from behind.
+  scene.add(new THREE.HemisphereLight(0xdfe6ea, SCENE.green, 0.3));
+  const key = new THREE.DirectionalLight(0xfff3e0, 3.6);
+  const earthLight = new THREE.DirectionalLight(0x7fa6d6, 0.9);
+  const rimLight = new THREE.DirectionalLight(0xe8eef5, 2.2);
+  scene.add(key, key.target, earthLight, earthLight.target, rimLight, rimLight.target);
   const footLight = new THREE.PointLight(0xaacabe, 3.2, 5, 1.5);
   scene.add(footLight);
   const cardLight = new THREE.PointLight(0xe6e8de, 5, 9, 1.6);
   scene.add(cardLight);
 
+  // The astronaut mesh is Draco-compressed; the decoder comes from the same three.js release.
+  const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+  const modelLoader = new GLTFLoader().setDRACOLoader(draco);
   let thumbsLoaded = 0;
   let modelProgress = 0;
   const assetProgress = () => progress(15 + 45 * thumbsLoaded / state.films.length + 35 * modelProgress);
@@ -577,8 +583,8 @@ async function createWorld(THREE, GLTFLoader, RoomEnvironment) {
         const image = await loadImage(film.thumb);
         thumbsLoaded += 1; assetProgress(); return image;
       })),
-      new Promise((resolve, reject) => new GLTFLoader().load('assets/astronaut.glb', (result) => {
-        modelProgress = 1; assetProgress(); resolve(result);
+      new Promise((resolve, reject) => modelLoader.load('assets/astronaut.glb', (result) => {
+        modelProgress = 1; assetProgress(); draco.dispose(); resolve(result);
       }, (event) => {
         if (event.lengthComputable) { modelProgress = event.loaded / event.total; assetProgress(); }
       }, reject)),
@@ -935,8 +941,12 @@ async function createWorld(THREE, GLTFLoader, RoomEnvironment) {
     else if (state.phase === 'ready') updateTravel(dt);
     if (!state.reduced) mixer.update(dt);
     footLight.position.set(0, 0.55, z + 0.6);
-    key.position.set(4, 7, z - 3);
+    key.position.set(6, 4.5, z - 1.5);
     key.target.position.set(0, 1, z);
+    earthLight.position.set(-4, -1.5, z + 2);
+    earthLight.target.position.set(0, 1, z);
+    rimLight.position.set(-1.5, 4.5, z + 6);
+    rimLight.target.position.set(0, 1.2, z);
     cardLight.intensity = state.moving || state.index === state.films.length ? 0 : 5;
     gallery.visible = state.phase !== 'intro' || elapsed > 4.2;
     for (let i = 0; i < cards.length; i++) {
@@ -1049,11 +1059,12 @@ async function boot() {
     ui['intro-caption'].textContent = `宇宙に浮かぶ ${state.films.length} 本から、一本を選んでください。`;
     progress(5);
     // Dynamic imports keep the HTML film list usable even when the CDN is blocked.
-    const [THREE, { GLTFLoader }, { RoomEnvironment }] = await Promise.all([
+    const [THREE, { GLTFLoader }, { RoomEnvironment }, { DRACOLoader }] = await Promise.all([
       import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/environments/RoomEnvironment.js'),
+      import('three/addons/loaders/DRACOLoader.js'),
     ]);
     progress(15);
-    world = await createWorld(THREE, GLTFLoader, RoomEnvironment);
+    world = await createWorld(THREE, GLTFLoader, RoomEnvironment, DRACOLoader);
     progress(100);
     if (state.reduced) {
       setPhase('ready'); world.jump(0); arrive(0);
