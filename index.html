@@ -30,10 +30,26 @@
       </div>
 
       <div class="hero-film">
-        <!-- No src until motion preferences are checked. Without JS, the poster remains. -->
-        <video id="hero" width="1920" height="1080" autoplay muted loop playsinline preload="none"
-          poster="assets/posters/hero.jpg" data-src="assets/hero-loop.mp4" aria-label="Yugo Abe film reel" lang="en"></video>
-        <button class="hero-toggle" type="button" aria-controls="hero" hidden lang="en">Play reel</button>
+        <canvas class="hero-light" width="48" height="27" aria-hidden="true"></canvas>
+        <canvas class="hero-floor" width="48" height="27" aria-hidden="true"></canvas>
+        <div class="hero-arc" id="hero-arc" hidden></div>
+        <div class="hero-screen">
+          <!-- No src until motion preferences are checked. Without JS, the poster remains. -->
+          <video id="hero" width="1920" height="1080" muted loop playsinline preload="none"
+            poster="assets/posters/hero.jpg" data-src="assets/hero-loop.mp4" aria-label="Yugo Abe film reel" lang="en"></video>
+          <button class="hero-toggle" type="button" aria-controls="hero hero-arc hero-boy" hidden lang="en">Play reel</button>
+        </div>
+        <div class="hero-boy" id="hero-boy" aria-hidden="true">
+          <img src="assets/hero/boy.webp" width="720" height="672" alt="" fetchpriority="high">
+          <video width="720" height="672" muted loop playsinline preload="none" tabindex="-1"></video>
+        </div>
+        <div class="hero-caption" hidden>
+          <div class="reel-caption" aria-live="polite" aria-atomic="true">
+            <h4 lang="en"></h4>
+            <p class="work-description"></p>
+          </div>
+          <button class="hero-sound" type="button" lang="en">Watch with sound</button>
+        </div>
       </div>
 
       <nav class="contact-links intro-contact" aria-label="Contact" lang="en">
@@ -514,6 +530,7 @@
   <script>
     (() => {
       const hero = document.querySelector('#hero');
+      const stage = document.querySelector('.hero-film');
       const toggle = document.querySelector('.hero-toggle');
       const works = [...document.querySelectorAll('.work video')];
       const dialog = document.querySelector('.player');
@@ -525,11 +542,17 @@
       let preview = null;
       let heroVisible = true;
       let heroPausedByUser = false;
+      let heroManualPlay = false;
+      let heroSwitching = false;
+      let theater = null;
 
       const playHero = () => {
-        if (motion.matches || !heroVisible || heroPausedByUser || document.hidden || dialog.open || preview || films.some(video => !video.paused)) return;
+        if ((motion.matches && !heroManualPlay) || !heroVisible || heroPausedByUser || heroSwitching || document.hidden || dialog.open || preview || films.some(video => !video.paused)) {
+          theater?.sync();
+          return;
+        }
         if (!hero.getAttribute('src')) hero.src = hero.dataset.src;
-        hero.play().catch(() => {}); // A blocked autoplay leaves the poster and manual play button.
+        hero.play().catch(() => { theater?.sync(); }); // A blocked autoplay leaves the poster and manual play button.
       };
 
       // A preview is created only on a capable pointer, then unloaded when it is no longer useful.
@@ -584,7 +607,8 @@
 
       const setMotion = () => {
         stopPreview(false);
-        toggle.hidden = motion.matches;
+        heroManualPlay = false;
+        toggle.hidden = false;
         if (motion.matches) {
           hero.pause();
           hero.removeAttribute('src');
@@ -592,12 +616,14 @@
         } else {
           playHero();
         }
+        theater?.preferenceChanged();
       };
 
       [hero, ...films].forEach(video => {
         video.addEventListener('play', () => {
           // A queued hero autoplay must not take over a preview or a requested film.
-          if (video === hero && (preview || dialog.open || films.some(film => !film.paused))) {
+          if (video === hero && (preview || dialog.open || films.some(film => !film.paused)
+            || !heroVisible || heroPausedByUser || heroSwitching || document.hidden || (motion.matches && !heroManualPlay))) {
             hero.pause();
             return;
           }
@@ -722,17 +748,19 @@
         playHero();
       });
 
-      hero.addEventListener('play', () => { toggle.textContent = 'Pause reel'; });
-      hero.addEventListener('pause', () => { toggle.textContent = 'Play reel'; });
+      hero.addEventListener('play', () => { toggle.textContent = 'Pause reel'; theater?.sync(); });
+      hero.addEventListener('pause', () => { toggle.textContent = 'Play reel'; theater?.sync(); });
       toggle.addEventListener('click', () => {
         heroPausedByUser = !hero.paused;
         if (heroPausedByUser) hero.pause();
         else {
+          heroManualPlay = true;
           stopPreview(false);
           films.forEach(video => video.pause());
           if (hero.error) hero.load();
           playHero();
         }
+        theater?.sync();
       });
 
       if ('IntersectionObserver' in window) {
@@ -740,7 +768,8 @@
           heroVisible = entry.isIntersecting;
           if (heroVisible) playHero();
           else hero.pause();
-        }, { threshold: 0 }).observe(hero);
+          theater?.sync();
+        }, { threshold: 0 }).observe(stage);
       }
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
@@ -755,6 +784,318 @@
         stopPreview(false);
         [hero, ...films].forEach(video => video.pause());
       });
+
+      // The opening borrows Archive's content and player; it owns only its stage.
+      theater = (() => {
+        const arc = stage.querySelector('.hero-arc');
+        const boy = stage.querySelector('.hero-boy');
+        const boyVideo = boy.querySelector('video');
+        const caption = stage.querySelector('.hero-caption');
+        const title = caption.querySelector('h4');
+        const description = caption.querySelector('.work-description');
+        const canvas = stage.querySelector('.hero-light');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        const floorCanvas = stage.querySelector('.hero-floor');
+        const floorContext = floorCanvas.getContext('2d');
+        const ink = getComputedStyle(stage).backgroundColor;
+        const cards = [];
+        const hovered = new Set();
+        const cycle = 78000;
+        let selected = null;
+        let radius = 0;
+        let depth = 0;
+        let totalAngle = 0;
+        let phase = 0;
+        let arcFrame = 0;
+        let lastFrame = null;
+        let resizeFrame = 0;
+        let lightTimer = 0;
+        let switchTimer = 0;
+        let poster = null;
+        let posterURL = '';
+        let boyFailed = false;
+        let boyPending = false;
+        let boyAttempt = 0;
+        let lightAvailable = Boolean(context);
+
+        // iOS includes browsers whose names say Chrome or Firefox, and iPadOS desktop UA.
+        const ua = navigator.userAgent;
+        const ios = /iPad|iPhone|iPod/.test(ua)
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Android/i.test(ua));
+        const safari = /Safari/.test(ua) && /Apple/.test(navigator.vendor)
+          && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(ua);
+        const boySource = ios || safari ? 'assets/hero/boy-hevc.mp4' : 'assets/hero/boy.webm';
+        boyVideo.muted = true;
+        boyVideo.defaultMuted = true;
+
+        const mainRunning = () => heroVisible && !document.hidden && !hero.paused && !hero.error
+          && !heroPausedByUser && !heroSwitching && !dialog.open && !preview
+          && !films.some(video => !video.paused);
+        const sceneRunning = () => mainRunning() && !motion.matches;
+        const arcRunning = () => sceneRunning() && !hovered.size && !arc.contains(document.activeElement);
+        const wrap = value => ((value + totalAngle / 2) % totalAngle + totalAngle) % totalAngle - totalAngle / 2;
+
+        const renderArc = () => {
+          if (!radius || !totalAngle) return;
+          cards.forEach(card => {
+            const angle = wrap(card.angle - phase);
+            // Only the inside, forward-facing segment is drawn. Recycling happens offstage.
+            const transform = Math.abs(angle) > 1.3
+              ? 'translate3d(-200vw, 0, 0) scale(0)'
+              : `translate(-50%, -50%) translateX(${(radius * Math.sin(angle)).toFixed(2)}px) translateZ(${(radius * (1 - Math.cos(angle)) - depth).toFixed(2)}px) rotateY(${-angle}rad)`;
+            if (card.transform !== transform) {
+              card.button.style.transform = transform;
+              card.transform = transform;
+            }
+          });
+        };
+
+        const tickArc = time => {
+          arcFrame = 0;
+          if (!arcRunning()) { lastFrame = null; return; }
+          if (lastFrame === null) lastFrame = time;
+          const elapsed = time - lastFrame;
+          // Thirty updates a second; no layout reads or non-transform visual writes here.
+          if (elapsed >= 1000 / 30) {
+            phase = (phase + Math.min(elapsed, 80) / cycle * totalAngle) % totalAngle;
+            lastFrame = time;
+            renderArc();
+          }
+          arcFrame = requestAnimationFrame(tickArc);
+        };
+
+        const exposeCard = card => {
+          if (!totalAngle) return;
+          const targetX = stage.clientWidth * (window.innerWidth < 800 ? 0.28 : 0.41);
+          phase = card.angle - Math.asin(Math.min(0.85, targetX / radius));
+          renderArc();
+        };
+
+        const measureArc = () => {
+          resizeFrame = 0;
+          const previousTurn = totalAngle ? phase / totalAngle : 0;
+          const style = getComputedStyle(stage);
+          radius = Math.max(Number(style.getPropertyValue('--arc-radius-min')),
+            stage.clientWidth * Number(style.getPropertyValue('--arc-radius-factor')));
+          depth = stage.clientWidth * 0.18;
+          const gap = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          let cursor = 0;
+          cards.forEach(card => {
+            const span = 2 * Math.atan(card.button.offsetWidth / (2 * radius));
+            card.angle = cursor + span / 2;
+            cursor += span + gap / radius;
+          });
+          totalAngle = cursor;
+          phase = previousTurn * totalAngle;
+          renderArc();
+          const focused = cards.find(card => card.button === document.activeElement);
+          if (focused) exposeCard(focused);
+        };
+
+        const drawLight = () => {
+          if (!lightAvailable || !heroVisible || document.hidden) return;
+          const source = hero.readyState >= 2 && hero.videoWidth ? hero : poster;
+          if (!source) return;
+          const width = source === hero ? hero.videoWidth : source.naturalWidth;
+          const height = source === hero ? hero.videoHeight : source.naturalHeight;
+          if (!width || !height) return;
+          try {
+            context.fillStyle = ink;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            const scale = Math.min(canvas.width / width, canvas.height / height);
+            const w = width * scale;
+            const h = height * scale;
+            context.drawImage(source, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+            if (floorContext) {
+              // Reuse the sampled frame, including its portrait letterboxing, at the same cadence.
+              // Flip the pixels here so the CSS mask still fades toward the front of the floor.
+              floorContext.setTransform(1, 0, 0, -1, 0, floorCanvas.height);
+              floorContext.drawImage(canvas, 0, 0);
+            }
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+            let luminance = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              luminance += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+            }
+            const average = luminance / (pixels.length / 4 * 255);
+            if (!motion.matches) {
+              boy.style.setProperty('--boy-light', (0.9 + Math.min(1, average * 2) * 0.35).toFixed(3));
+            }
+          } catch {
+            // Media may be unavailable to canvas; the poster and both controls still work.
+            lightAvailable = false;
+            canvas.hidden = true;
+            floorCanvas.hidden = true;
+          }
+        };
+
+        const refreshPoster = () => {
+          if (posterURL === hero.poster) return;
+          posterURL = hero.poster;
+          poster = null;
+          const image = new Image();
+          const requestedURL = posterURL;
+          image.onload = () => {
+            if (requestedURL !== posterURL) return;
+            poster = image;
+            drawLight();
+          };
+          image.src = requestedURL;
+        };
+
+        const tickLight = () => {
+          lightTimer = 0;
+          if (!mainRunning() || !lightAvailable) return;
+          drawLight();
+          lightTimer = window.setTimeout(tickLight, 320);
+        };
+
+        const fallBackBoy = () => {
+          if (boyFailed) return;
+          boyFailed = true;
+          boyPending = false;
+          boyAttempt++;
+          boy.classList.remove('is-playing');
+          boyVideo.pause();
+          boyVideo.removeAttribute('src');
+          boyVideo.load();
+        };
+
+        const sync = () => {
+          if (arcRunning()) {
+            if (!arcFrame) arcFrame = requestAnimationFrame(tickArc);
+          } else {
+            cancelAnimationFrame(arcFrame);
+            arcFrame = 0;
+            lastFrame = null;
+          }
+          if (sceneRunning() && !boyFailed) {
+            if (!boyVideo.getAttribute('src')) boyVideo.src = boySource;
+            if (boyVideo.paused && !boyPending) {
+              boyPending = true;
+              const attempt = ++boyAttempt;
+              boyVideo.play().then(() => {
+                if (attempt === boyAttempt) boyPending = false;
+              }).catch(error => {
+                if (attempt !== boyAttempt) return;
+                boyPending = false;
+                if (error.name !== 'AbortError') fallBackBoy();
+              });
+            }
+          } else {
+            boyAttempt++;
+            boyPending = false;
+            boyVideo.pause();
+          }
+          if (mainRunning() && lightAvailable) {
+            if (!lightTimer) tickLight();
+          } else {
+            clearTimeout(lightTimer);
+            lightTimer = 0;
+          }
+        };
+
+        const selectFilm = card => {
+          clearTimeout(switchTimer);
+          heroSwitching = true;
+          hero.pause();
+          hero.classList.add('is-switching');
+          sync();
+          switchTimer = window.setTimeout(() => {
+            selected = card;
+            const sourceTitle = card.source.closest('.reel').querySelector('h4');
+            const sourceDescription = card.source.closest('.reel').querySelector('.work-description > span:not([lang])');
+            title.textContent = sourceTitle.textContent;
+            title.lang = sourceTitle.lang;
+            description.replaceChildren(...(sourceDescription ? [sourceDescription.cloneNode(true)] : []));
+            caption.hidden = false;
+            cards.forEach(item => item.button.setAttribute('aria-pressed', String(item === card)));
+            hero.dataset.src = `assets/works/${card.source.dataset.film}.mp4`;
+            hero.poster = `assets/posters/${card.source.dataset.film}.jpg`;
+            hero.setAttribute('aria-label', `${sourceTitle.textContent} ${sourceDescription?.textContent || ''}`.trim());
+            hero.lang = 'ja';
+            hero.removeAttribute('src');
+            hero.load();
+            refreshPoster();
+            heroPausedByUser = false;
+            heroManualPlay = false;
+            heroSwitching = false;
+            hero.classList.remove('is-switching');
+            playHero();
+          }, motion.matches ? 0 : 100);
+        };
+
+        document.querySelectorAll('#archive .shelf .reel-open').forEach(source => {
+          const button = document.createElement('button');
+          const image = document.createElement('img');
+          const landscape = Number(source.dataset.width) > Number(source.dataset.height);
+          button.type = 'button';
+          button.className = `hero-card${landscape ? ' hero-card--landscape' : ''}`;
+          const sourceCaption = source.closest('.reel');
+          button.setAttribute('aria-label', `${sourceCaption.querySelector('h4').textContent} ${sourceCaption.querySelector('.work-description > span:not([lang])').textContent}`);
+          button.setAttribute('aria-controls', 'hero');
+          button.setAttribute('aria-pressed', 'false');
+          image.src = `assets/posters/thumb/${source.dataset.film}.jpg`;
+          image.alt = '';
+          image.width = landscape ? 640 : 360;
+          image.height = landscape ? 360 : 640;
+          image.decoding = 'async';
+          button.append(image);
+          const card = { button, source, angle: 0, transform: '' };
+          button.addEventListener('click', () => selectFilm(card));
+          button.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'touch') return;
+            hovered.add(button);
+            sync();
+          });
+          const leave = () => { hovered.delete(button); sync(); };
+          button.addEventListener('pointerleave', leave);
+          button.addEventListener('pointercancel', leave);
+          button.addEventListener('focus', () => {
+            // A keyboard user can reach every film, including a stationary reduced-motion arc.
+            sync();
+            if (button.matches(':focus-visible')) exposeCard(card);
+          });
+          cards.push(card);
+          arc.append(button);
+        });
+        arc.hidden = cards.length === 0;
+        arc.addEventListener('focusout', () => queueMicrotask(sync));
+        caption.querySelector('.hero-sound').addEventListener('click', () => selected?.source.click());
+        boyVideo.addEventListener('playing', () => {
+          if (sceneRunning()) boy.classList.add('is-playing');
+          else boyVideo.pause();
+        });
+        boyVideo.addEventListener('error', fallBackBoy);
+        hero.addEventListener('loadeddata', drawLight);
+        hero.addEventListener('seeked', drawLight);
+        hero.addEventListener('playing', sync);
+        hero.addEventListener('error', () => { hero.pause(); sync(); });
+        const scheduleMeasure = () => {
+          if (!resizeFrame) resizeFrame = requestAnimationFrame(measureArc);
+        };
+        if ('ResizeObserver' in window) new ResizeObserver(scheduleMeasure).observe(stage);
+        window.addEventListener('resize', scheduleMeasure);
+        document.addEventListener('visibilitychange', sync);
+        measureArc();
+        refreshPoster();
+
+        return {
+          sync,
+          preferenceChanged() {
+            if (motion.matches) {
+              boyAttempt++;
+              boyPending = false;
+              boy.classList.remove('is-playing');
+              boyVideo.pause();
+              boyVideo.removeAttribute('src');
+              boyVideo.load();
+            }
+            drawLight();
+            sync();
+          }
+        };
+      })();
       motion.addEventListener('change', setMotion);
       setMotion();
     })();
