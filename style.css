@@ -1,4 +1,5 @@
-/* Opening title, programme, reels, daily log, then the teal end card. */
+/* Opening title, programme, reels, daily log, then the teal end card.
+   Everything that is read is set large enough to read on a phone at arm's length. */
 :root {
   color-scheme: dark;
   --paper: #f4f4f4;
@@ -7,17 +8,19 @@
   --field: #164e46;
   --muted: #b8b8b8;
   --surface: #292929;
+  --veil: rgb(16 16 16 / 0.72);
   --serif: "EB Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", serif;
-  --sans: "Switzer", "Helvetica Neue", "Hiragino Sans", sans-serif;
-  --japanese: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --sans: "Switzer", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+  --mincho: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
   --weight-regular: 400;
   --weight-medium: 500;
-  --text-note: 0.75rem;
-  --text-small: 0.875rem;
+  /* Seven steps. Supporting text never drops below 14px. */
+  --text-meta: 0.875rem;
   --text-body: 1rem;
-  --text-work: 1.5rem;
-  --text-section: 2.25rem;
-  --text-chapter: clamp(3rem, 12.5vw, 3.5rem);
+  --text-lead: 1.25rem;
+  --text-work: 1.625rem;
+  --text-section: 2.5rem;
+  --text-chapter: clamp(3rem, 13vw, 3.75rem);
   --text-name: clamp(4rem, 16vw, 6.5rem);
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -33,7 +36,8 @@
   --page-edge: max(var(--gutter), calc((100vw - var(--page-width)) / 2));
   --control-height: 3rem;
   --contact-height: 4.5rem;
-  --profile-measure: 30em;
+  --play-mark: 2.25rem;
+  --profile-measure: 26em;
   --ratio-wide: 16 / 9;
   --ratio-portrait: 9 / 16;
   --motion-entry: 0.8s;
@@ -57,12 +61,13 @@ body {
   background: var(--ink);
   font-size: var(--text-body);
   font-weight: var(--weight-regular);
-  line-height: 1.65;
+  line-height: 1.7;
   line-break: strict;
   word-break: keep-all;
   word-break: auto-phrase;
   font-kerning: normal;
   text-autospace: normal;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
@@ -99,6 +104,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 ::selection { background: var(--paper); color: var(--ink); }
 
+time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
+
 .shell {
   width: calc(100% - var(--gutter) * 2);
   max-width: var(--page-width);
@@ -118,6 +125,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .skip-link:focus { transform: none; }
 
+/* Opening: the name, the reel, and the ways to get in touch, all on the first screen. */
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -150,9 +158,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: var(--space-3);
   max-width: 32rem;
-  margin-top: var(--space-1);
-  font-size: var(--text-small);
+  margin-top: var(--space-2);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
 }
+
+.identity-details p + p { color: var(--muted); font-weight: var(--weight-regular); }
 
 .hero-film {
   position: relative;
@@ -175,17 +186,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
   position: absolute;
   right: var(--space-2);
   bottom: var(--space-2);
-  min-height: var(--control-height);
+  min-height: 2.5rem;
   padding-inline: var(--space-2);
   color: var(--paper);
-  background: var(--ink);
-  font-size: var(--text-note);
+  background: var(--veil);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
 }
 
 .contact-links {
   display: flex;
   gap: var(--space-1);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
 }
 
@@ -214,17 +226,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .contact-link--mail { flex: 0.8; background: transparent; }
 .contact-link:focus-visible { outline-color: var(--paper); }
 
-.films {
-  padding-top: var(--space-12);
-  padding-bottom: var(--space-12);
-  scroll-margin-top: var(--space-3);
-}
-
+/* Chapter titles: big serif, with the count set beside them at a readable size. */
 .chapter-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-2);
   margin-bottom: var(--space-6);
 }
 
@@ -235,18 +242,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
   letter-spacing: -0.025em;
 }
 
-.chapter-count {
+.chapter-count,
+.shelf-count {
   color: var(--muted);
-  font-size: var(--text-note);
+  font-size: var(--text-meta);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Selected films: one programme, numbered. */
+.films {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+  scroll-margin-top: var(--space-3);
 }
 
 .film-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gap);
-  row-gap: var(--space-8);
+  row-gap: var(--space-6);
   align-items: start;
 }
 
@@ -285,67 +300,104 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding: var(--space-2);
   color: var(--paper);
   background: transparent;
-  text-align: left;
+}
+
+.work-play:focus-visible { outline-color: var(--paper); outline-offset: -4px; }
+
+/* The play mark: a small triangle on a dark square. The word Play stays for screen readers. */
+.work-play span,
+.reel-play {
+  display: grid;
+  place-items: center;
+  width: var(--play-mark);
+  height: var(--play-mark);
+  overflow: hidden;
+  color: transparent;
+  background: var(--veil);
+  font-size: 0;
+  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+
+.work-play span::before,
+.reel-play::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.75rem;
+  margin-left: 0.125rem;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.work-play.is-retry span {
+  width: auto;
+  padding-inline: var(--space-2);
+  color: var(--paper);
   font-family: var(--sans);
-  font-size: var(--text-note);
+  font-size: var(--text-meta);
   font-weight: var(--weight-medium);
 }
 
-.work-play span {
-  padding: calc(var(--space-1) / 2) var(--space-1);
-  line-height: 1.2;
-  background: var(--ink);
-}
+.work-play.is-retry span::before { display: none; }
 
-.work-play:focus-visible { outline-color: var(--paper); }
-
-.work figcaption {
+/* One block under the film, read top to bottom: title, what it is, then the English and the length. */
+.work figcaption,
+.reel-caption {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "ja ja"
+    "en time";
   align-items: baseline;
-  column-gap: var(--space-1);
-  row-gap: var(--space-1);
-  margin-top: var(--space-2);
+  column-gap: var(--space-2);
+  row-gap: 0.25rem;
+  align-content: start;
 }
+
+.work figcaption { margin-top: var(--space-2); }
+
+.work figcaption .work-description,
+.reel-caption .work-description { display: contents; }
 
 .work-heading {
+  grid-area: title;
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: 0.75rem;
   min-width: 0;
+  margin-bottom: var(--space-1);
 }
 
 .work-number {
   flex: none;
   color: var(--muted);
-  font-size: var(--text-note);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
 
 .work h3 { font-size: var(--text-section); }
 
+.work-description > span:not([lang]) {
+  grid-area: ja;
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+/* In the programme the description is set one step up, so it reads beside a large title. */
+.work .work-description > span:not([lang]) { font-size: var(--text-lead); line-height: 1.5; }
+
+.work-description > [lang="en"] {
+  grid-area: en;
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+
 .work time,
 .reel time {
+  grid-area: time;
   color: var(--muted);
-  font-size: var(--text-note);
-  font-variant-numeric: tabular-nums;
-  text-autospace: no-autospace;
-}
-
-.work-description {
-  grid-column: 1 / -1;
-  font-family: var(--japanese);
-  font-size: var(--text-small);
-  line-height: 1.65;
-}
-
-.work-description > span { display: block; }
-
-.work-description [lang="en"] {
-  margin-top: var(--space-1);
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: var(--text-note);
+  font-size: var(--text-meta);
 }
 
 /* Archive: one strip per kind of work, standing on a shared shelf line like tapes. */
@@ -361,12 +413,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .shelf-head h3 { font-size: var(--text-work); }
-
-.shelf-count {
-  color: var(--muted);
-  font-size: var(--text-note);
-  font-variant-numeric: tabular-nums;
-}
 
 .shelf-nav {
   display: none;
@@ -386,20 +432,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .shelf-nav button:disabled { opacity: 0.3; cursor: default; }
 .shelf-nav button:focus-visible { outline-color: var(--paper); }
 
+/* On a phone two films sit whole on screen and a clear part of the third shows that the strip moves. */
 .strip {
-  --reel-portrait: min(40vw, 12rem);
-  --reel-landscape: min(78vw, 24rem);
+  --reel-gap: var(--space-2);
+  --reel-portrait: calc((100vw - var(--gutter) - var(--reel-gap) * 2) / 2.3);
+  --reel-landscape: calc(var(--reel-portrait) * 2 + var(--reel-gap));
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: max-content;
   grid-template-rows: auto auto;
-  gap: var(--space-2) var(--space-2);
+  gap: var(--space-2) var(--reel-gap);
   margin: 0 calc(-1 * var(--gutter));
   padding: 0 var(--gutter) var(--space-1);
   scroll-padding-inline: var(--gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   list-style: none;
   scrollbar-width: none;
 }
@@ -445,30 +493,30 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .reel-open.is-previewing .reel-preview { opacity: 1; }
 
 .reel-play {
+  --play-mark: 2rem;
   position: absolute;
   left: var(--space-1);
   bottom: var(--space-1);
-  padding: calc(var(--space-1) / 2) var(--space-1);
-  line-height: 1.2;
-  background: var(--ink);
-  font-size: var(--text-note);
-  font-weight: var(--weight-medium);
 }
 
 .reel-open:focus-visible { outline-color: var(--paper); outline-offset: 2px; }
 
-.reel-caption {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  align-items: baseline;
-  column-gap: var(--space-1);
-  row-gap: calc(var(--space-1) / 2);
+.reel-caption h4 {
+  grid-area: title;
+  font-size: var(--text-lead);
+  line-height: 1.25;
 }
 
-.reel-caption h4 { font-size: var(--text-body); line-height: 1.3; }
-.reel-caption .work-description { font-size: var(--text-note); line-height: 1.6; }
-.reel-caption .work-description [lang="en"] { margin-top: 0; }
+/* Where one client repeats (BAIA, SECRET, EIKI), what each film is leads and the client becomes a label. */
+.shelf--series .reel-caption h4 {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+}
+
+.shelf--series .work-description > span:not([lang]) { font-weight: var(--weight-medium); }
 
 /* The player for archive films: centred on desktop, the whole screen on phones. */
 .player {
@@ -504,6 +552,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .player-title { font-family: var(--serif); font-size: var(--text-work); line-height: 1.1; }
 .player-description { grid-column: 1; margin-top: var(--space-1); }
+.player-description > span { display: block; }
+.player-description > [lang="en"] { color: var(--muted); font-size: var(--text-meta); }
 
 .player-close {
   grid-column: 2;
@@ -512,7 +562,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding-inline: var(--space-2);
   color: var(--ink);
   background: var(--paper);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
 }
 
@@ -545,14 +595,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .feed-handle {
   color: var(--muted);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
 }
 
 .feed-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--space-1) / 2);
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -581,19 +631,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .feed-type {
   position: absolute;
-  top: calc(var(--space-1) / 2);
-  right: calc(var(--space-1) / 2);
-  padding: 0 calc(var(--space-1) / 2);
+  top: 0.25rem;
+  right: 0.25rem;
+  padding: 0 0.375rem;
   color: var(--paper);
-  background: var(--ink);
-  font-size: var(--text-note);
+  background: var(--veil);
+  font-size: var(--text-meta);
   font-weight: var(--weight-medium);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
+/* Profile on paper: the one place the Mincho speaks, and it speaks large. */
 .closing {
   color-scheme: light;
-  padding-block: var(--space-8);
+  padding-block: var(--space-8) var(--space-12);
   color: var(--ink);
   background: var(--paper);
 }
@@ -611,37 +662,39 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .profile-name p {
   margin-top: var(--space-1);
-  font-family: var(--japanese);
-  font-size: var(--text-small);
+  font-family: var(--mincho);
+  font-size: var(--text-lead);
 }
 
 .profile-copy > p {
   max-width: var(--profile-measure);
-  font-family: var(--japanese);
-  font-size: var(--text-body);
-  line-height: 1.85;
+  font-family: var(--mincho);
+  font-size: var(--text-lead);
+  line-height: 1.8;
   text-wrap: pretty;
 }
 
 .profile-copy > p[lang="en"] {
-  max-width: 48ch;
-  margin-top: var(--space-2);
+  max-width: 34em;
+  margin-top: var(--space-3);
+  color: #4a4a4a;
   font-family: var(--sans);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 
 .services {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3) var(--space-2);
-  margin-top: var(--space-6);
-  font-size: var(--text-small);
+  gap: var(--space-4) var(--space-2);
+  margin-top: var(--space-8);
+  font-size: var(--text-body);
 }
 
 .services dt { font-weight: var(--weight-medium); }
-.services dd { margin-top: var(--space-1); font-family: var(--japanese); }
+.services dd { margin-top: 0.25rem; color: #4a4a4a; }
 
+/* End card: the teal field, the word Contact, and LINE as the one clear button. */
 .end-credits {
   color-scheme: dark;
   color: var(--paper);
@@ -667,10 +720,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  font-size: var(--text-body);
+  font-size: var(--text-lead);
 }
 
-.end-credits .contact-link { background: transparent; }
+.end-credits .contact-link { min-height: 3.5rem; background: transparent; }
 .end-credits .contact-link--line {
   grid-column: 1 / -1;
   min-height: var(--contact-height);
@@ -678,7 +731,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   background: var(--paper);
 }
 
-footer small { font-size: var(--text-note); }
+footer small { font-size: var(--text-meta); }
 
 .mobile-contact { display: none; }
 
@@ -689,23 +742,29 @@ footer small { font-size: var(--text-note); }
     inset: auto 0 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-inline: var(--gutter);
-    padding-bottom: env(safe-area-inset-bottom);
+    gap: var(--space-1);
+    padding: var(--space-1) var(--gutter);
+    padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
     color: var(--paper);
     background: var(--ink);
-    font-size: var(--text-small);
+    font-size: var(--text-body);
     font-weight: var(--weight-medium);
+    transition: transform 0.3s var(--motion-ease);
   }
+
+  .mobile-contact.is-tucked { transform: translateY(100%); }
 
   .mobile-contact a {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: var(--control-height);
+    background: var(--surface);
   }
 
+  .mobile-contact .mobile-contact-line { color: var(--ink); background: var(--paper); }
   .mobile-contact a:focus-visible { outline-offset: -4px; }
-  html { scroll-padding-bottom: calc(var(--control-height) + env(safe-area-inset-bottom) + var(--space-2)); }
+  html { scroll-padding-bottom: calc(var(--control-height) + env(safe-area-inset-bottom) + var(--space-3)); }
 }
 
 /* Content is visible by default, including when JavaScript or observers are absent. */
@@ -738,24 +797,31 @@ footer small { font-size: var(--text-note); }
 
 @media (hover: hover) {
   .contact-link:hover, .hero-toggle:hover { color: var(--ink); background: #d8d8d8; }
-  .work-play:hover span { background: var(--surface); }
-  .reel-open:hover .reel-play { background: var(--surface); }
+  .work-play:hover span, .reel-open:hover .reel-play { background: var(--paper); }
+  .work-play:hover span::before, .reel-open:hover .reel-play::before { background: var(--ink); }
+  .work-play.is-retry:hover span { color: var(--ink); }
+  .reel-open.is-previewing .reel-play { opacity: 0; }
   .shelf-nav button:not(:disabled):hover { color: var(--ink); background: #d8d8d8; }
   .player-close:hover { background: #d8d8d8; }
   .feed-grid a:hover img { opacity: 0.8; }
   .feed-handle:hover { color: var(--paper); }
   .end-credits .contact-link:hover { color: var(--ink); background: var(--paper); }
   .end-credits .contact-link--line:hover { background: #d8d8d8; }
-  .mobile-contact a:hover { color: var(--ink); background: var(--paper); }
 }
 
 @media (min-width: 50rem) {
   :root {
     --gutter: var(--space-6);
     --grid-gap: var(--space-3);
+    --text-meta: 0.9375rem;
+    --text-body: 1.0625rem;
+    --text-lead: 1.5rem;
+    --text-work: 2rem;
+    --text-section: clamp(2.75rem, 3.6vw, 3.5rem);
     --text-chapter: clamp(6rem, 9vw, 9rem);
     --text-name: clamp(6rem, 11.6vw, 12rem);
     --contact-height: 5rem;
+    --play-mark: 2.75rem;
   }
   .intro { grid-template-rows: auto minmax(0, 1fr); padding-block: var(--space-4) 0; }
   .identity { grid-row: 1; }
@@ -763,7 +829,7 @@ footer small { font-size: var(--text-note); }
     grid-row: 1;
     align-self: end;
     justify-self: end;
-    width: min(32vw, 27rem);
+    width: min(34vw, 28rem);
     margin-left: 0;
     margin-right: var(--page-edge);
   }
@@ -772,13 +838,21 @@ footer small { font-size: var(--text-note); }
   .chapter-head { gap: var(--space-4); margin-bottom: var(--space-8); }
   .film-grid { row-gap: var(--space-12); }
   .work--half { grid-column: span 6; }
+  .work figcaption { margin-top: var(--space-3); }
   .shelf-nav { display: flex; }
-  .strip { --reel-portrait: 12rem; --reel-landscape: 37.875rem; gap: var(--space-3) var(--space-3); }
+  .strip {
+    --reel-gap: var(--space-3);
+    --reel-portrait: 13rem;
+    /* Same height as the portraits, so every poster stands on one shelf line. */
+    --reel-landscape: calc(var(--reel-portrait) * 3.1605);
+    scroll-snap-type: x proximity;
+  }
+  .shelf + .shelf { margin-top: var(--space-12); }
   .archive { padding-bottom: var(--space-16); }
   .feed { padding-bottom: var(--space-16); }
   .feed-head { margin-bottom: var(--space-8); }
   .feed-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); }
-  .closing { padding-block: var(--space-12); }
+  .closing { padding-block: var(--space-16); }
   .profile-name { grid-column: 1 / span 5; }
   .profile-copy { grid-column: 6 / -1; }
   .contact { align-items: end; padding-block: var(--space-16); }
@@ -797,7 +871,7 @@ footer small { font-size: var(--text-note); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-toggle { display: none; }
-  .feed-grid img { transition: none; }
+  .feed-grid img, .work-play span, .reel-play, .mobile-contact { transition: none; }
   .identity, .hero-film { animation: none; }
   .reveal-pending { opacity: 1; transform: none; transition: none; }
   .reel-preview { display: none; }

@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://yg21surf.github.io/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=Zen+Old+Mincho:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=Zen+Kaku+Gothic+New:wght@400;500&family=Zen+Old+Mincho:wght@400&display=swap" rel="stylesheet">
   <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -147,7 +147,7 @@
         <h2 id="archive-title" lang="en">Archive</h2>
         <p class="chapter-count" lang="en">23 films</p>
       </div>
-      <section class="shelf" aria-labelledby="shelf-nightlife">
+      <section class="shelf shelf--series" aria-labelledby="shelf-nightlife">
         <div class="shelf-head">
           <h3 id="shelf-nightlife" lang="en">Nightlife</h3>
           <p class="shelf-count" lang="en">13 films</p>
@@ -302,7 +302,7 @@
           </li>
         </ul>
       </section>
-      <section class="shelf" aria-labelledby="shelf-fashion">
+      <section class="shelf shelf--series" aria-labelledby="shelf-fashion">
         <div class="shelf-head">
           <h3 id="shelf-fashion" lang="en">Fashion</h3>
           <p class="shelf-count" lang="en">4 films</p>
@@ -358,7 +358,7 @@
           </li>
         </ul>
       </section>
-      <section class="shelf" aria-labelledby="shelf-food">
+      <section class="shelf shelf--series" aria-labelledby="shelf-food">
         <div class="shelf-head">
           <h3 id="shelf-food" lang="en">Food</h3>
           <p class="shelf-count" lang="en">2 films</p>
@@ -496,7 +496,7 @@
   </main>
 
   <nav class="mobile-contact" aria-label="Contact" lang="en" hidden>
-    <a href="https://line.me/ti/p/Hazq-QVFkk" aria-label="LINE で連絡する">LINE</a>
+    <a class="mobile-contact-line" href="https://line.me/ti/p/Hazq-QVFkk" aria-label="LINE で連絡する">LINE</a>
     <a href="https://instagram.com/yuuuugov" aria-label="Instagram @yuuuugov">Instagram</a>
   </nav>
 
@@ -631,6 +631,7 @@
           stopFullscreen();
           restoreButton();
           button.querySelector('span').textContent = 'Retry';
+          button.classList.add('is-retry');
           button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^(Play|Retry)/, 'Retry'));
         };
 
@@ -653,6 +654,7 @@
           video.muted = false;
           video.controls = true;
           button.hidden = true;
+          button.classList.remove('is-retry');
           video.focus();
           const playback = video.play();
 
@@ -890,6 +892,14 @@
       } else {
         window.addEventListener('scroll', schedule, { passive: true });
       }
+      // Out of the way while reading downwards; back as soon as the visitor scrolls up.
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (Math.abs(y - lastY) < 8) return;
+        bar.classList.toggle('is-tucked', y > lastY);
+        lastY = y;
+      }, { passive: true });
       new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] });
       document.addEventListener('fullscreenchange', update);
       window.addEventListener('resize', schedule);
