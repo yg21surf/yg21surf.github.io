@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#03060a">
+  <title>Yugo Abe | Video Director</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=Zen+Old+Mincho:wght@400&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="space.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module" src="space.js"></script>
+</head>
+<body data-phase="loading">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="identity" href="../" lang="en">
+      <span class="identity-name">Yugo Abe</span>
+      <span class="identity-role">Video Director</span>
+    </a>
+    <button id="skip" type="button">スキップ</button>
+    <button id="films-toggle" type="button" aria-controls="film-index" aria-expanded="false" lang="en">Films</button>
+  </header>
+
+  <main>
+    <div id="loading" role="status" aria-live="polite">
+      <p id="loading-progress" lang="en">Loading 0%</p>
+    </div>
+
+    <section id="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title" lang="en"></h1>
+      <p id="intro-caption"></p>
+    </section>
+
+    <section id="film-info" aria-labelledby="film-title" aria-live="polite" aria-atomic="true" hidden>
+      <div class="film-meta" lang="en">
+        <p id="film-count"></p>
+        <time id="film-duration"></time>
+      </div>
+      <h2 id="film-title"></h2>
+      <p id="film-ja"></p>
+      <p id="film-en" lang="en"></p>
+      <button id="play-film" class="text-link" type="button" lang="en">Play film</button>
+    </section>
+
+    <div id="walk-hint">
+      <p id="hint-en" lang="en">Scroll to walk</p>
+      <p id="hint-ja">スクロールで進みます</p>
+    </div>
+
+    <section id="fallback" aria-label="Films" hidden></section>
+
+    <section id="contact" aria-labelledby="contact-title" hidden>
+      <h2 id="contact-title" lang="en">Contact</h2>
+      <nav class="contact-links" aria-label="Contact" lang="en">
+        <a class="text-link" href="https://line.me/ti/p/Hazq-QVFkk" aria-label="LINE で連絡する">LINE</a>
+        <a class="text-link" href="https://instagram.com/yuuuugov">@yuuuugov</a>
+        <a class="text-link" href="mailto:yg.21.surf@gmail.com">Mail</a>
+      </nav>
+    </section>
+
+  </main>
+
+  <aside id="film-index" aria-labelledby="films-heading">
+    <div class="index-heading">
+      <h2 id="films-heading" lang="en">Films</h2>
+      <button id="films-close" type="button" lang="en">Close</button>
+    </div>
+    <nav id="film-list" aria-label="Films"></nav>
+  </aside>
+
+  <footer class="site-footer" lang="en">
+    <a id="main-site" class="text-link" href="../">Main site</a>
+    <small id="copyright">© 2026 Yugo Abe</small>
+  </footer>
+
+  <div id="transition-fade" aria-hidden="true"></div>
+
+  <dialog id="player" aria-labelledby="player-title">
+    <h2 id="player-title" class="sr-only"></h2>
+    <button id="player-close" type="button" lang="en">Close</button>
+    <video id="player-video" controls playsinline preload="none"></video>
+  </dialog>
+
+  <noscript><a class="noscript-link" href="../" lang="en">Main site</a></noscript>
+</body>
+</html>
