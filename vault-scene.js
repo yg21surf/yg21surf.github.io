@@ -21,7 +21,7 @@ const ROWS = [
   { shelves: ['selected', 'food'], dim: 0.075, offset: 4 },
 ];
 const MAIN = { width: 3.1, height: 3.1 * 9 / 16 };
-const BOY = { height: 0.9, aspect: 640 / 608, video: 'assets/vault/boy-pack.mp4', still: 'assets/vault/boy.webp' };
+const BOY = { height: 0.9, aspect: 640 / 608, still: 'assets/vault/boy.webp' };
 const AMBIENT = new THREE.Color(0.0007, 0.0024, 0.0026); // linear, not display RGB
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -103,28 +103,35 @@ const haloFragment = `
 
 const boyFragment = `
   uniform sampler2D map;
-  uniform float packed;
   uniform vec3 light;
   uniform vec3 ambient;
+  uniform vec2 texel;
+  uniform vec2 lightDir;
+  uniform float rimWidth;
+  uniform float softness;
   varying vec2 vUv;
-  vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
   void main() {
-    vec3 c; float a;
-    if (packed > 0.5) {
-      vec4 col = texture2D(map, vec2(vUv.x * 0.5, vUv.y));
-      a = texture2D(map, vec2(0.5 + vUv.x * 0.5, vUv.y)).r;
-      c = toLinear(col.rgb / max(a, 0.004));
-    } else {
-      vec4 col = texture2D(map, vUv);
-      a = col.a;
-      c = toLinear(col.rgb);
+    // A silhouette against the screen. The figure is soft and nearly black, and only
+    // its outline catches the film's light. The picture's own detail (the glinting hair,
+    // the smooth cloth) is left out on purpose: it is what made him read as generated.
+    float soft = texture2D(map, vUv).a * 0.2, wide = 0.0;
+    vec2 grad = vec2(0.0);
+    for (int i = 0; i < 8; i++) {
+      float angle = float(i) * 0.7853982;
+      vec2 d = vec2(cos(angle), sin(angle));
+      soft += texture2D(map, vUv + d * texel * softness).a * 0.1;
+      float w = texture2D(map, vUv + d * texel * rimWidth).a;
+      wide += w * 0.125;
+      grad += d * w;
     }
-    a = clamp((a - 0.02) / 0.96, 0.0, 1.0);
-    // Shot under white light only, so the rim takes the colour of the film he is watching.
-    // His back faces away from the screen: only the lit rim follows the film; the shadow side stays dark.
-    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    float rim = smoothstep(0.03, 0.35, l);
-    vec3 lit = c * light * mix(0.30, 0.72, rim) + ambient * (0.22 + c * 3.5);
+    float a = clamp((soft - 0.04) / 0.92, 0.0, 1.0);
+    // The rim is the thin band just inside the outline, brightest on the side facing the screen.
+    vec2 outward = -grad / max(length(grad), 1e-4);
+    float edge = pow(clamp(soft - wide, 0.0, 1.0), 1.4);
+    // Light from the screen reaches his head, shoulders and knees, not the side of him near the floor.
+    float facing = smoothstep(-0.15, 0.8, dot(outward, lightDir)) * smoothstep(0.42, 0.82, vUv.y);
+    float form = min(dot(texture2D(map, vUv).rgb, vec3(0.2126, 0.7152, 0.0722)), 0.12);
+    vec3 lit = light * (edge * facing * 2.0 + form * 0.05) + ambient * 0.2;
     gl_FragColor = vec4(lit, 1.0);
     #include <colorspace_fragment>
     gl_FragColor = vec4(gl_FragColor.rgb * a, a);
@@ -424,7 +431,10 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   });
 
   // ----- The boy -----
-  const boyUniforms = { map: { value: null }, packed: { value: 0 }, light: { value: new THREE.Color(0.5, 0.5, 0.5) }, ambient: { value: AMBIENT.clone() } };
+  const boyUniforms = {
+    map: { value: null }, light: { value: new THREE.Color(0.5, 0.5, 0.5) }, ambient: { value: AMBIENT.clone() },
+    texel: { value: new THREE.Vector2(1 / 640, 1 / 608) }, lightDir: { value: new THREE.Vector2(0.4, 0.9) }, rimWidth: { value: 4 }, softness: { value: 2.5 },
+  };
   const boy = new THREE.Mesh(new THREE.PlaneGeometry(BOY.height * BOY.aspect, BOY.height),
     new THREE.ShaderMaterial({
       uniforms: boyUniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -444,7 +454,11 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   scene.add(shadow);
 
   const boyStill = await loadTexture(BOY.still);
-  if (boyStill) { boyStill.colorSpace = THREE.NoColorSpace; boyUniforms.map.value = boyStill; }
+  if (boyStill) {
+    boyStill.colorSpace = THREE.NoColorSpace;
+    boyUniforms.map.value = boyStill;
+    if (boyStill.image?.width) boyUniforms.texel.value.set(1 / boyStill.image.width, 1 / boyStill.image.height);
+  }
   // A coarse copy of his silhouette, so taps beside him reach the screens behind.
   let silhouette = null;
   if (boyStill?.image) {
@@ -462,18 +476,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     const y = Math.min(60, Math.max(0, Math.floor((1 - uv.y) * 61)));
     return silhouette[(y * 64 + x) * 4 + 3] > 96;
   };
-  const boyVideo = document.createElement('video');
-  videos.push(boyVideo);
-  Object.assign(boyVideo, { muted: true, loop: true, playsInline: true, preload: 'auto' });
-  boyVideo.setAttribute('playsinline', '');
-  boyVideo.setAttribute('muted', '');
-  const boyTexture = ownTexture(new THREE.VideoTexture(boyVideo));
-  boyTexture.colorSpace = THREE.NoColorSpace;
-  listen(boyVideo, 'playing', () => {
-    if (!canPlay() || reducedMotion) { boyVideo.pause(); return; }
-    boyUniforms.map.value = boyTexture; boyUniforms.packed.value = 1;
-  });
-  if (!reducedMotion) { boyVideo.src = BOY.video; play(boyVideo); }
+  // He holds still: a moving generated figure gave itself away.
 
   // ----- The floor -----
   floor = new Reflector(new THREE.CircleGeometry(ROOM.radius + 0.6, 72), {
@@ -543,6 +546,8 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     boy.position.y = boyHeight / 2 - 0.004;
     boy.scale.setScalar(boyHeight / BOY.height);
     boy.lookAt(camera.position.x, boy.position.y, camera.position.z);
+    const boyOnScreen = boy.position.clone().project(camera), screenOnScreen = main.position.clone().project(camera);
+    boyUniforms.lightDir.value.set((screenOnScreen.x - boyOnScreen.x) * aspect, screenOnScreen.y - boyOnScreen.y).normalize();
     shadow.position.set(boy.position.x, 0.004, boy.position.z + 0.38);
     shadow.scale.set(boyHeight * BOY.aspect * 1.16, 1.3, 1);
 
@@ -784,7 +789,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   const stop = () => {
     running = false;
     cancelAnimationFrame(rafId); rafId = 0;
-    mainVideo.pause(); boyVideo.pause();
+    mainVideo.pause();
     if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
     drag = null; velocity = 0; setHover(null);
   };
@@ -793,7 +798,6 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     running = true; last = performance.now();
     budgetStart = last; budgetFrames = 0;
     if (mainVideo.getAttribute('src') && !sourcePending) play(mainVideo);
-    if (boyVideo.getAttribute('src') && !reducedMotion) play(boyVideo);
     rafId = requestAnimationFrame(frame);
   };
   listen(document, 'visibilitychange', () => {
@@ -806,15 +810,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     if (disposed) return;
     reducedMotion = Boolean(value);
     velocity = 0;
-    if (reducedMotion) {
-      boyVideo.pause();
-      boyUniforms.map.value = boyStill;
-      boyUniforms.packed.value = 0;
-      grainUniforms.time.value = 0;
-    } else {
-      if (!boyVideo.getAttribute('src')) boyVideo.src = BOY.video;
-      play(boyVideo);
-    }
+    if (reducedMotion) grainUniforms.time.value = 0;
   };
   listen(canvas, 'webglcontextlost', event => {
     event.preventDefault();
