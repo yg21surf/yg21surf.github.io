@@ -37,17 +37,18 @@
       <a class="contact-mail" href="mailto:yg.21.surf@gmail.com">Mail</a>
     </nav>
 
-    <div class="now" aria-live="polite">
-      <p class="now-title" lang="en">Showreel</p>
-      <p class="now-description"></p>
+    <div class="now">
+      <div class="now-copy" aria-live="polite" aria-atomic="true">
+        <p class="now-title" tabindex="-1">Showreel</p>
+        <p class="now-description"></p>
+      </div>
+      <p class="hint" aria-hidden="true">壁の画面を押すと、正面に映ります</p>
       <button class="now-sound" type="button" hidden>音ありで見る</button>
     </div>
 
-    <p class="hint" aria-hidden="true">壁の画面を押すと、正面に映ります</p>
-
     <nav class="drawers" aria-label="Library and profile" lang="en">
-      <button type="button" data-open="library" aria-haspopup="dialog">Library</button>
-      <button type="button" data-open="profile" aria-haspopup="dialog">Profile</button>
+      <button type="button" data-open="library" aria-haspopup="dialog" aria-controls="library" aria-expanded="false">Library</button>
+      <button type="button" data-open="profile" aria-haspopup="dialog" aria-controls="profile" aria-expanded="false">Profile</button>
     </nav>
 
     <p class="label" aria-hidden="true"></p>
@@ -86,13 +87,13 @@
   </dialog>
 
   <dialog class="player" aria-labelledby="player-title" lang="ja">
+    <button class="player-close" type="button" lang="en">Close</button>
     <div class="player-frame">
       <video width="1920" height="1080" playsinline controls preload="none"></video>
     </div>
     <div class="player-caption">
       <p class="player-title" id="player-title"></p>
       <p class="player-description"></p>
-      <button class="player-close" type="button" lang="en">Close</button>
     </div>
   </dialog>
 

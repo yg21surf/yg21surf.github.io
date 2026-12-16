@@ -8,21 +8,21 @@ const ROW = { height: 0.6, gap: 0.085, base: 0.1 };
 // Shelves by row, bottom to top. Rows repeat their films to close the ring.
 // The selected films sit at the big screen's height; the rows fade towards floor and ceiling.
 const ROWS = [
-  { shelves: ['events', 'food'], dim: 0.55 },
-  { shelves: ['nightlife'], dim: 0.8 },
+  { shelves: ['events', 'food'], dim: 0.42 },
+  { shelves: ['nightlife'], dim: 0.7 },
   { shelves: ['selected'], dim: 0.95 },
-  { shelves: ['fashion', 'food'], dim: 0.85 },
-  { shelves: ['nightlife'], dim: 0.68, offset: 5 },
-  { shelves: ['events', 'selected'], dim: 0.48, offset: 2 },
-  { shelves: ['nightlife'], dim: 0.32, offset: 9 },
+  { shelves: ['fashion', 'food'], dim: 0.78 },
+  { shelves: ['nightlife'], dim: 0.56, offset: 5 },
+  { shelves: ['events', 'selected'], dim: 0.38, offset: 2 },
+  { shelves: ['nightlife'], dim: 0.25, offset: 9 },
   // Only a tall phone screen looks this high.
-  { shelves: ['fashion', 'events'], dim: 0.24, offset: 3 },
-  { shelves: ['nightlife'], dim: 0.17, offset: 2 },
-  { shelves: ['selected', 'food'], dim: 0.12, offset: 4 },
+  { shelves: ['fashion', 'events'], dim: 0.17, offset: 3 },
+  { shelves: ['nightlife'], dim: 0.11, offset: 2 },
+  { shelves: ['selected', 'food'], dim: 0.075, offset: 4 },
 ];
 const MAIN = { width: 3.1, height: 3.1 * 9 / 16 };
 const BOY = { height: 0.9, aspect: 640 / 608, video: 'assets/vault/boy-pack.mp4', still: 'assets/vault/boy.webp' };
-const AMBIENT = new THREE.Color(0.0022, 0.0038, 0.0042); // linear: the wall's faint teal
+const AMBIENT = new THREE.Color(0.0007, 0.0024, 0.0026); // linear, not display RGB
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -50,7 +50,7 @@ const screenFragment = `
     vec3 c = mix(a, b, mixAB);
     // The wall shares the room's cool grade; only the big screen shows a film's own colour.
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    c = mix(vec3(l), c, 0.72) * vec3(0.8, 0.98, 1.0);
+    c = mix(vec3(l), c, 0.78) * vec3(0.62, 0.95, 0.91);
     // A monitor is a touch brighter in the middle than at its edges.
     vec2 e = smoothstep(vec2(0.0), vec2(0.06, 0.04), vUv) * smoothstep(vec2(0.0), vec2(0.06, 0.04), 1.0 - vUv);
     c *= bright * mix(0.72, 1.0, e.x * e.y);
@@ -67,6 +67,7 @@ const mainFragment = `
   uniform float screenAspect;
   uniform float fade;
   uniform float bright;
+  uniform float mapIsVideo;
   varying vec2 vUv;
   void main() {
     vec2 uv = vUv;
@@ -74,7 +75,11 @@ const mainFragment = `
     if (k < 1.0) uv.x = (uv.x - 0.5) / k + 0.5; else uv.y = (uv.y - 0.5) * k + 0.5;
     float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
     vec3 c = texture2D(map, clamp(uv, 0.0, 1.0)).rgb * inside;
-    c = c * bright * fade + vec3(0.004);
+    // r160 uploads VideoTexture as RGBA8. Unlike sRGB image textures, it
+    // needs an explicit transfer to linear light in a custom shader.
+    // The same inline decode r160 uses for video maps (DECODE_VIDEO_TEXTURE).
+    if (mapIsVideo > 0.5) c = mix(pow(c * 0.9478672986 + vec3(0.0521327014), vec3(2.4)), c * 0.0773993808, vec3(lessThanEqual(c, vec3(0.04045))));
+    c *= bright * fade;
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -91,7 +96,7 @@ const haloFragment = `
     vec2 d = max(abs(p) - rect * 0.5, 0.0);
     // Light spills a hand's width around the screen; in linear light that is a small number.
     float r = length(d);
-    float g = (exp(-r * 6.0) * 0.9 + exp(-r * 1.8) * 0.1) * step(0.0001, r);
+    float g = (exp(-r * 8.0) * 0.94 + exp(-r * 2.8) * 0.06) * step(0.0001, r);
     gl_FragColor = vec4(tint * g * strength, 1.0);
     #include <colorspace_fragment>
   }`;
@@ -119,7 +124,7 @@ const boyFragment = `
     // His back faces away from the screen: only the lit rim follows the film; the shadow side stays dark.
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     float rim = smoothstep(0.03, 0.35, l);
-    vec3 lit = c * light * mix(0.42, 1.25, rim) + ambient * (0.3 + c * 6.0);
+    vec3 lit = c * light * mix(0.30, 0.72, rim) + ambient * (0.22 + c * 3.5);
     gl_FragColor = vec4(lit, 1.0);
     #include <colorspace_fragment>
     gl_FragColor = vec4(gl_FragColor.rgb * a, a);
@@ -129,9 +134,11 @@ const shadowFragment = `
   varying vec2 vUv;
   void main() {
     vec2 p = vUv * 2.0 - 1.0;
-    float contact = exp(-(p.x * p.x * 2.2 + pow(p.y + 0.62, 2.0) * 30.0));
-    float tail = exp(-p.x * p.x * 3.0) * smoothstep(-0.75, -0.45, p.y) * (1.0 - smoothstep(-0.5, 0.95, p.y));
-    float a = clamp(contact * 0.85 + tail * 0.42, 0.0, 0.9);
+    // Local +y faces the screen. Contact is at the rear edge of the
+    // cast shadow, exactly beneath the silhouette's bottom edge.
+    float contact = exp(-(p.x * p.x * 2.4 + pow(p.y - 0.58, 2.0) * 32.0));
+    float tail = exp(-p.x * p.x * 3.2) * smoothstep(-1.0, -0.5, p.y) * (1.0 - smoothstep(0.35, 0.8, p.y));
+    float a = clamp(contact * 0.92 + tail * 0.36, 0.0, 0.94);
     gl_FragColor = vec4(0.0, 0.0, 0.0, a);
   }`;
 
@@ -144,6 +151,7 @@ const floorShader = {
     tint: { value: new THREE.Color() },
     pool: { value: new THREE.Vector4(0, -5, 2.2, 3.4) },
     texel: { value: new THREE.Vector2(1 / 512, 1 / 512) },
+    lowQuality: { value: 0 },
   },
   vertexShader: `
     uniform mat4 textureMatrix;
@@ -161,17 +169,28 @@ const floorShader = {
     uniform vec3 tint;
     uniform vec4 pool;
     uniform vec2 texel;
+    uniform float lowQuality;
     varying vec4 vUvProj;
     varying vec3 vWorld;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+    }
     void main() {
       vec2 uv = vUvProj.xy / vUvProj.w;
+      float grain = noise(vWorld.xz * vec2(52.0, 31.0));
+      float streak = noise(vWorld.xz * vec2(18.0, 1.8));
+      uv += (vec2(streak, grain) - 0.5) * texel * vec2(2.0, 5.0);
       vec3 acc = vec3(0.0);
       float wsum = 0.0;
       // A glossy floor: reflections smear far more along the depth than across it.
-      for (int i = -5; i <= 5; i++) {
+      for (int i = -3; i <= 3; i++) {
         for (int j = -1; j <= 1; j++) {
-          vec2 o = vec2(float(j) * 2.0, float(i) * 4.5) * texel;
-          float w = exp(-float(i * i) / 12.0 - float(j * j) / 2.0);
+          if (lowQuality > 0.5 && j != 0) continue;
+          vec2 o = vec2(float(j) * 1.5, float(i) * 7.0) * texel;
+          float w = exp(-float(i * i) / 5.0 - float(j * j) / 2.0);
           acc += texture2D(tDiffuse, uv + o).rgb * w;
           wsum += w;
         }
@@ -180,7 +199,9 @@ const floorShader = {
       float dist = length(vWorld.xz - camPos.xz);
       float near = smoothstep(0.5, 3.6, dist);
       vec2 q = (vWorld.xz - pool.xy) / pool.zw;
-      vec3 c = color + refl * mix(0.012, 0.15, near) + tint * 0.008 * exp(-dot(q, q));
+      vec3 c = color * mix(0.62, 1.0, grain)
+        + refl * mix(0.018, 0.19, near) * mix(0.6, 1.0, streak) * mix(0.76, 1.0, grain)
+        + tint * 0.0025 * exp(-dot(q, q));
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -192,38 +213,81 @@ const grainShader = {
   fragmentShader: `
     uniform float time;
     uniform vec2 aspect;
+    uniform vec2 resolution;
+    uniform vec4 leftQuiet;
+    uniform vec4 rightQuiet;
     varying vec2 vUv;
     float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030) + time * 0.37); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
     void main() {
-      vec2 p = (vUv - 0.5) * aspect;
-      float av = smoothstep(0.38, 1.05, length(p)) * 0.6;
-      float ag = 0.03 * (1.0 - av);
+      vec2 p = (vUv - 0.5) * vec2(min(aspect.x, 1.5), 1.0);
+      float av = smoothstep(0.4, 0.95, length(p)) * 0.5;
+      // Screen-space falloff keeps the moving wall out of the lettering.
+      // These rectangles are measured from the live header, in CSS pixels.
+      vec2 px = vec2(vUv.x, 1.0 - vUv.y) * resolution;
+      vec2 dl = max(max(leftQuiet.xy - px, px - leftQuiet.zw), 0.0);
+      vec2 dr = max(max(rightQuiet.xy - px, px - rightQuiet.zw), 0.0);
+      float quiet = max(exp(-dot(dl, dl) / 1800.0), exp(-dot(dr, dr) / 1800.0)) * 0.86;
+      av = max(av, quiet);
+      float ag = 0.012 * (1.0 - av);
       float n = hash(floor(gl_FragCoord.xy));
       float a = av + ag;
       gl_FragColor = vec4(vec3(n) * ag / max(a, 1e-4), a);
     }`,
 };
 
-export async function createVault({ canvas, data, reducedMotion, onPick, onHover, onOpenMain, onReady }) {
+export async function createVault({ canvas, data, reducedMotion, onPick, onHover, onOpenMain, onReady, onError }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
-  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 is required');
+  if (!renderer.capabilities.isWebGL2) { renderer.dispose(); throw new Error('WebGL2 is required'); }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x020304, 1);
   renderer.autoClear = false;
   let dprCap = coarse ? 1.5 : 1.75;
+  let disposed = false, held = false, running = false, rafId = 0, readyTimer = 0;
+  let lightened = false, overlay = null, floor = null, resizeObserver = null;
+  const events = new AbortController();
+  const listen = (target, name, callback) => target.addEventListener(name, callback, { signal: events.signal });
+  const ownedTextures = new Set();
+  const videos = [];
+  const ownTexture = texture => { ownedTextures.add(texture); return texture; };
+  const releaseTexture = texture => { if (texture) { texture.dispose(); ownedTextures.delete(texture); } };
+  const canPlay = () => !disposed && !held && !document.hidden;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x030506, 0.085);
+  scene.fog = new THREE.FogExp2(0x020605, 0.065);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 40);
   const lookTarget = new THREE.Vector3();
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    running = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(readyTimer);
+    events.abort();
+    resizeObserver?.disconnect();
+    videos.forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
+    const geometries = new Set(), shaderMaterials = new Set();
+    [scene, overlay].filter(Boolean).forEach(root => root.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      if (object.material) shaderMaterials.add(object.material);
+    }));
+    geometries.forEach(geometry => geometry.dispose());
+    shaderMaterials.forEach(material => material.dispose());
+    ownedTextures.forEach(texture => texture.dispose());
+    ownedTextures.clear();
+    floor?.getRenderTarget().dispose();
+    renderer.dispose();
+    onHover?.(null);
+  };
+  try {
 
   const loader = new THREE.TextureLoader();
   const loadTexture = url => new Promise(resolve => {
     loader.load(url, texture => {
+      if (disposed) { texture.dispose(); resolve(null); return; }
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      resolve(texture);
+      resolve(ownTexture(texture));
     }, undefined, () => resolve(null));
   });
 
@@ -264,11 +328,6 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     uniforms.cellA.value.set(...cells[start]);
     uniforms.cellB.value.set(...cells[(start + 1) % 4]);
     materials.push(material);
-    textureFor(work).then(texture => {
-      if (!texture) return;
-      uniforms.map.value = texture;
-      material.userData.loaded = true;
-    });
     return material;
   };
 
@@ -291,7 +350,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
       const theta = (along + width / 2) / ROOM.radius;
       along += width + gap;
       const material = materialFor(work, index);
-      material.userData.base = 0.36 * row.dim;
+      material.userData.base = 0.32 * row.dim;
       const mesh = new THREE.Mesh(screenGeometry, material);
       mesh.scale.set(width, ROW.height, 1);
       mesh.position.set(ROOM.radius * Math.sin(theta), y, -ROOM.radius * Math.cos(theta));
@@ -304,13 +363,13 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
 
   // ----- The big screen -----
   const mainUniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-    map: { value: null }, videoAspect: { value: 16 / 9 }, screenAspect: { value: 16 / 9 }, fade: { value: 0 }, bright: { value: 1.18 },
+    map: { value: null }, mapIsVideo: { value: 0 }, videoAspect: { value: 16 / 9 }, screenAspect: { value: 16 / 9 }, fade: { value: 0 }, bright: { value: 1.08 },
   }]);
   const main = new THREE.Mesh(new THREE.PlaneGeometry(MAIN.width, MAIN.height),
     new THREE.ShaderMaterial({ uniforms: mainUniforms, vertexShader: fogVertex, fragmentShader: mainFragment, fog: true }));
   scene.add(main);
 
-  const haloUniforms = { tint: { value: new THREE.Color() }, rect: { value: new THREE.Vector2(MAIN.width, MAIN.height) }, strength: { value: 0.5 } };
+  const haloUniforms = { tint: { value: new THREE.Color() }, rect: { value: new THREE.Vector2(MAIN.width, MAIN.height) }, strength: { value: 0.003 } };
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(MAIN.width * 2.6, MAIN.height * 2.6),
     new THREE.ShaderMaterial({ uniforms: haloUniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: haloFragment, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -318,35 +377,49 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   scene.add(halo);
 
   const mainVideo = document.createElement('video');
+  videos.push(mainVideo);
   Object.assign(mainVideo, { muted: true, loop: true, playsInline: true, preload: 'auto' });
   mainVideo.setAttribute('playsinline', '');
   mainVideo.setAttribute('muted', '');
-  const mainTexture = new THREE.VideoTexture(mainVideo);
+  const mainTexture = ownTexture(new THREE.VideoTexture(mainVideo));
   mainTexture.colorSpace = THREE.SRGBColorSpace;
   let mainPlaying = false;
-  let showing = null;
+  let showing = null, showRequest = 0, mainPoster = null, sourcePending = false;
   let fadeTarget = 0;
 
-  const play = video => { const p = video.play(); if (p) p.catch(() => {}); };
+  const play = video => { if (!canPlay()) return; const p = video.play(); if (p) p.catch(() => {}); };
   const show = async item => {
+    if (disposed || showing === item) return;
+    const request = ++showRequest;
     showing = item;
     fadeTarget = 0;
-    materials.forEach(m => { m.userData.active = item.slug && m.userData.work.slug === item.slug ? 1 : 0; });
-    const [poster] = await Promise.all([loadTexture(item.poster), new Promise(r => setTimeout(r, mainUniforms.fade.value > 0.05 ? 280 : 0))]);
-    if (showing !== item) return;
-    mainPlaying = false;
+    sourcePending = true;
     mainVideo.pause();
-    if (poster) {
-      mainUniforms.map.value = poster;
-      mainUniforms.videoAspect.value = item.width / item.height;
-    }
+    materials.forEach(m => { m.userData.active = item.slug && m.userData.work.slug === item.slug ? 1 : 0; });
+    const poster = await loadTexture(item.poster);
+    if (disposed || request !== showRequest) { releaseTexture(poster); return; }
+    mainPlaying = false;
+    mainUniforms.map.value = poster;
+    mainUniforms.mapIsVideo.value = 0;
+    mainUniforms.videoAspect.value = item.width / item.height;
+    mainUniforms.fade.value = 0;
+    releaseTexture(mainPoster);
+    mainPoster = poster;
     fadeTarget = 1;
+    // Keep one r160 VideoTexture/rVFC chain, but reset its GPU allocation
+    // when a source changes dimensions. Poster ownership stays bounded to one.
+    mainTexture.dispose();
     mainVideo.src = item.video;
+    mainVideo.load();
+    sourcePending = false;
     play(mainVideo);
   };
-  mainVideo.addEventListener('playing', () => {
+  listen(mainVideo, 'playing', () => {
+    if (!canPlay() || sourcePending) { mainVideo.pause(); return; }
     mainPlaying = true;
+    mainTexture.needsUpdate = true;
     mainUniforms.map.value = mainTexture;
+    mainUniforms.mapIsVideo.value = 1;
     if (mainVideo.videoWidth) mainUniforms.videoAspect.value = mainVideo.videoWidth / mainVideo.videoHeight;
   });
 
@@ -370,7 +443,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   shadow.renderOrder = 3;
   scene.add(shadow);
 
-  const boyStill = await new Promise(resolve => new THREE.TextureLoader().load(BOY.still, resolve, undefined, () => resolve(null)));
+  const boyStill = await loadTexture(BOY.still);
   if (boyStill) { boyStill.colorSpace = THREE.NoColorSpace; boyUniforms.map.value = boyStill; }
   // A coarse copy of his silhouette, so taps beside him reach the screens behind.
   let silhouette = null;
@@ -378,26 +451,32 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     const c = document.createElement('canvas');
     c.width = 64; c.height = 61;
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(boyStill.image, 0, 0, 64, 61);
-    silhouette = ctx.getImageData(0, 0, 64, 61).data;
+    if (ctx) {
+      ctx.drawImage(boyStill.image, 0, 0, 64, 61);
+      silhouette = ctx.getImageData(0, 0, 64, 61).data;
+    }
   }
   const onBoy = uv => {
-    if (!silhouette) return true;
+    if (!silhouette) return false;
     const x = Math.min(63, Math.max(0, Math.floor(uv.x * 64)));
     const y = Math.min(60, Math.max(0, Math.floor((1 - uv.y) * 61)));
     return silhouette[(y * 64 + x) * 4 + 3] > 96;
   };
   const boyVideo = document.createElement('video');
+  videos.push(boyVideo);
   Object.assign(boyVideo, { muted: true, loop: true, playsInline: true, preload: 'auto' });
   boyVideo.setAttribute('playsinline', '');
   boyVideo.setAttribute('muted', '');
-  const boyTexture = new THREE.VideoTexture(boyVideo);
+  const boyTexture = ownTexture(new THREE.VideoTexture(boyVideo));
   boyTexture.colorSpace = THREE.NoColorSpace;
-  boyVideo.addEventListener('playing', () => { boyUniforms.map.value = boyTexture; boyUniforms.packed.value = 1; });
+  listen(boyVideo, 'playing', () => {
+    if (!canPlay() || reducedMotion) { boyVideo.pause(); return; }
+    boyUniforms.map.value = boyTexture; boyUniforms.packed.value = 1;
+  });
   if (!reducedMotion) { boyVideo.src = BOY.video; play(boyVideo); }
 
   // ----- The floor -----
-  const floor = new Reflector(new THREE.CircleGeometry(ROOM.radius + 0.6, 72), {
+  floor = new Reflector(new THREE.CircleGeometry(ROOM.radius + 0.6, 72), {
     clipBias: 0.003, textureWidth: 512, textureHeight: 512, color: 0x000000, multisample: 0, shader: floorShader,
   });
   floor.rotation.x = -Math.PI / 2;
@@ -407,17 +486,27 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
   const floorUniforms = floor.material.uniforms;
 
   // ----- Grain and vignette, drawn over everything -----
-  const overlay = new THREE.Scene();
+  overlay = new THREE.Scene();
   const overlayCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const grainUniforms = { time: { value: 0 }, aspect: { value: new THREE.Vector2(1, 1) } };
+  const grainUniforms = {
+    time: { value: 0 }, aspect: { value: new THREE.Vector2(1, 1) }, resolution: { value: new THREE.Vector2() },
+    leftQuiet: { value: new THREE.Vector4() }, rightQuiet: { value: new THREE.Vector4() },
+  };
   overlay.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: grainUniforms, vertexShader: grainShader.vertexShader, fragmentShader: grainShader.fragmentShader,
     transparent: true, depthTest: false, depthWrite: false,
   })));
 
   // ----- Layout: one camera for every screen shape -----
-  let width = 1, height = 1, mainBase = 1, shape = 16 / 9;
+  let width = 1, height = 1, mainBase = 1, mainY = 1.9, shape = 16 / 9;
+  const groundRay = new THREE.Vector3();
+  const nowElement = document.querySelector('.now');
+  const measureQuiet = (selector, uniform) => {
+    const rect = document.querySelector(selector)?.getBoundingClientRect();
+    if (rect) uniform.value.set(rect.left - 8, rect.top - 8, rect.right + 8, rect.bottom + 8);
+  };
   const layout = () => {
+    if (disposed) return;
     width = canvas.clientWidth || innerWidth;
     height = canvas.clientHeight || innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap));
@@ -426,42 +515,70 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     const t = clamp((aspect - 0.5) / 1.1, 0, 1);
     camera.aspect = aspect;
     camera.fov = lerp(58, 48, t);
-    camera.position.set(0, lerp(0.7, 0.6, t), 0);
-    lookTarget.set(lerp(0.0, 0.3, t), lerp(1.35, 1.12, t), -6);
+    camera.position.set(0, 0.6, 0);
+    lookTarget.set(lerp(0.0, 0.3, t), lerp(0.84, 1.08, t), -6);
     camera.lookAt(lookTarget);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
 
-    main.position.set(lerp(0.0, 0.5, t), lerp(2.05, 1.9, t), -6.15);
-    mainBase = lerp(0.84, 1, t);
+    mainY = lerp(2.05, 1.9, t);
+    main.position.set(lerp(0.0, 0.5, t), mainY, -6.15);
+    mainBase = lerp(0.84, 1.06, t);
     main.lookAt(camera.position.x, main.position.y - 0.2, camera.position.z);
     halo.position.copy(main.position).add(new THREE.Vector3(0, 0, -0.06));
     halo.quaternion.copy(main.quaternion);
     halo.scale.setScalar(mainBase);
 
-    boy.position.set(lerp(-0.15, -0.55, t), BOY.height / 2 - 0.012, lerp(-1.9, -2.0, t));
+    // Intersect the desired seat position with the real floor. On phones,
+    // reserve space for a two-line caption even before a film is selected.
+    const phone = width < 700 && aspect < 1;
+    const captionStyle = nowElement && getComputedStyle(nowElement);
+    const captionBottom = phone ? parseFloat(captionStyle?.bottom) || 68 : 0;
+    const reservedCaption = phone ? Math.max(120, nowElement?.offsetHeight || 0) : 0;
+    const seatY = phone ? Math.min(0.755, (height - captionBottom - reservedCaption - 16) / height) : 0.92;
+    groundRay.set(lerp(0.42, 0.34, t) * 2 - 1, 1 - seatY * 2, 0.5).unproject(camera).sub(camera.position);
+    const distance = -camera.position.y / groundRay.y;
+    const boyHeight = lerp(0.92, 1.04, t);
+    boy.position.copy(camera.position).addScaledVector(groundRay, distance);
+    boy.position.y = boyHeight / 2 - 0.004;
+    boy.scale.setScalar(boyHeight / BOY.height);
     boy.lookAt(camera.position.x, boy.position.y, camera.position.z);
-    shadow.position.set(boy.position.x, 0.004, boy.position.z + 0.3);
-    shadow.scale.set(BOY.height * BOY.aspect * 1.25, 1.3, 1);
+    shadow.position.set(boy.position.x, 0.004, boy.position.z + 0.38);
+    shadow.scale.set(boyHeight * BOY.aspect * 1.16, 1.3, 1);
 
     floorUniforms.pool.value.set(main.position.x, main.position.z + 1.6, 2.4, 3.2);
     const rt = floor.getRenderTarget();
-    const rw = Math.round(width * renderer.getPixelRatio() * 0.4), rh = Math.round(height * renderer.getPixelRatio() * 0.4);
+    const reflectionScale = Math.min(lightened ? 0.22 : 0.36,
+      (lightened ? 384 : coarse ? 512 : 768) / (Math.max(width, height) * renderer.getPixelRatio()));
+    const rw = Math.max(1, Math.round(width * renderer.getPixelRatio() * reflectionScale));
+    const rh = Math.max(1, Math.round(height * renderer.getPixelRatio() * reflectionScale));
     rt.setSize(rw, rh);
     floorUniforms.texel.value.set(1 / rw, 1 / rh);
+    floorUniforms.lowQuality.value = lightened ? 1 : 0;
     grainUniforms.aspect.value.set(aspect, 1);
+    grainUniforms.resolution.value.set(width, height);
+    measureQuiet('.masthead', grainUniforms.leftQuiet);
+    measureQuiet('.contact', grainUniforms.rightQuiet);
   };
   layout();
-  addEventListener('resize', layout);
+  listen(window, 'resize', layout);
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(layout);
+    [canvas, nowElement, document.querySelector('.masthead'), document.querySelector('.contact')]
+      .filter(Boolean).forEach(element => resizeObserver.observe(element));
+  }
 
   // ----- Input: drag the wall round, point at a screen, tap to choose -----
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let rotation = 0, velocity = 0, drag = null, lastInput = -1e9, hovered = null, hoverMain = false;
-  const autoSpeed = reducedMotion ? 0 : (Math.PI * 2) / 120;
+  const autoSpeed = (Math.PI * 2) / 120;
 
   const pick = (x, y) => {
-    pointer.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set(((x - bounds.left) / width) * 2 - 1, -((y - bounds.top) / height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    scene.updateMatrixWorld();
     const hit = raycaster.intersectObjects([boy, main, ...screens], false).find(h => h.object !== boy || onBoy(h.uv));
     if (!hit || hit.object === boy) return null;
     return hit.object;
@@ -474,21 +591,23 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     canvas.style.cursor = object ? 'pointer' : drag ? 'grabbing' : 'grab';
     onHover?.(work, x, y);
   };
-  canvas.addEventListener('pointerdown', event => {
-    drag = { x: event.clientX, y: event.clientY, start: rotation, moved: false, t: performance.now(), lx: event.clientX };
+  listen(canvas, 'pointerdown', event => {
+    if (!canPlay() || !event.isPrimary || event.button !== 0 || drag) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, t: performance.now(), lx: event.clientX };
     canvas.setPointerCapture(event.pointerId);
     velocity = 0;
     lastInput = performance.now();
   });
-  canvas.addEventListener('pointermove', event => {
+  listen(canvas, 'pointermove', event => {
     if (drag) {
+      if (event.pointerId !== drag.id) return;
       const dx = event.clientX - drag.x;
       if (Math.abs(dx) > 6 || Math.abs(event.clientY - drag.y) > 6) drag.moved = true;
       if (drag.moved) {
         const now = performance.now();
         const step = -(event.clientX - drag.lx) / width * 2.4;
         rotation += step;
-        velocity = step / Math.max(1, now - drag.t) * 1000;
+        velocity = reducedMotion ? 0 : clamp(step / Math.max(1, now - drag.t) * 1000, -2, 2);
         drag.t = now; drag.lx = event.clientX;
         lastInput = now;
         setHover(null);
@@ -499,31 +618,61 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
     if (event.pointerType === 'mouse') setHover(pick(event.clientX, event.clientY), event.clientX, event.clientY);
   });
   const endDrag = event => {
-    if (!drag) return;
+    if (!drag || event.pointerId !== drag.id) return;
     const wasClick = !drag.moved;
+    const stale = performance.now() - drag.t > 100;
     drag = null;
+    if (event.type !== 'pointerup' || stale) velocity = 0;
+    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     lastInput = performance.now();
     if (event.type === 'pointerup' && wasClick) {
       const object = pick(event.clientX, event.clientY);
       if (object === main) onOpenMain?.();
       else if (object) onPick?.(object.userData.work);
     }
-    if (event.pointerType === 'mouse') setHover(pick(event.clientX, event.clientY), event.clientX, event.clientY);
+    setHover(event.pointerType === 'mouse' && event.type === 'pointerup' ? pick(event.clientX, event.clientY) : null, event.clientX, event.clientY);
   };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerleave', () => { if (!drag) setHover(null); });
-  addEventListener('keydown', event => {
-    if (document.querySelector('dialog[open]')) return;
-    if (event.key === 'ArrowLeft') { velocity = 0.9; lastInput = performance.now(); }
-    if (event.key === 'ArrowRight') { velocity = -0.9; lastInput = performance.now(); }
+  listen(canvas, 'pointerup', endDrag);
+  listen(canvas, 'pointercancel', endDrag);
+  listen(canvas, 'lostpointercapture', endDrag);
+  listen(canvas, 'pointerleave', () => { if (!drag) setHover(null); });
+  listen(window, 'keydown', event => {
+    if (!canPlay() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+    if (event.target.closest?.('button, a, input, textarea, select, video, [contenteditable="true"]')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const direction = event.key === 'ArrowLeft' ? 1 : -1;
+    if (reducedMotion) rotation += direction * 0.08; else velocity = direction * 0.9;
+    lastInput = performance.now();
   });
 
   // ----- The loop -----
-  let running = true, last = performance.now(), frames = 0, slowSince = 0, lightened = false, readySent = false;
-  let lastSample = 0;
+  let last = performance.now(), frames = 0, readySent = false;
+  let budgetStart = last, budgetFrames = 0, lastSample = 0, lastWallScan = -Infinity;
+  const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
+  const linearByte = Float32Array.from({ length: 256 }, (_, index) => {
+    const value = index / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const loadVisibleScreens = now => {
+    if (now - lastWallScan < 350) return;
+    lastWallScan = now;
+    wall.updateMatrixWorld(true);
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(viewProjection);
+    screens.forEach(mesh => {
+      const material = mesh.material;
+      if (material.userData.requested || !frustum.intersectsObject(mesh)) return;
+      material.userData.requested = true;
+      textureFor(material.userData.work).then(texture => {
+        if (disposed || !texture) return;
+        material.uniforms.map.value = texture;
+        material.userData.loaded = true;
+      });
+    });
+  };
   const sampleTint = now => {
-    if (now - lastSample < 200) return;
+    if (!sampleContext || now - lastSample < 200) return;
     lastSample = now;
     const source = mainPlaying ? mainVideo : mainUniforms.map.value?.image;
     if (!source || (source === mainVideo && mainVideo.readyState < 2)) return;
@@ -531,53 +680,68 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
       sampleContext.drawImage(source, 0, 0, 16, 9);
       const px = sampleContext.getImageData(0, 0, 16, 9).data;
       let r = 0, g = 0, b = 0;
-      for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+      for (let i = 0; i < px.length; i += 4) {
+        r += linearByte[px[i]]; g += linearByte[px[i + 1]]; b += linearByte[px[i + 2]];
+      }
       const n = px.length / 4;
-      tintTarget.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
+      tintTarget.setRGB(r / n, g / n, b / n);
     } catch { /* a frame that is not ready yet */ }
   };
 
   const frame = now => {
-    if (!running) return;
-    requestAnimationFrame(frame);
+    rafId = 0;
+    if (!running || !canPlay()) return;
+    try {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    // Frame budget: if the phone cannot keep up, give up the sharper reflections first.
-    if (dt > 0.025) { slowSince ||= now; } else slowSince = 0;
-    if (!lightened && slowSince && now - slowSince > 2000) {
-      lightened = true;
-      dprCap = 1;
-      layout();
+    // A two-second average catches alternating fast/slow frames as well.
+    budgetFrames++;
+    if (now - budgetStart >= 2000) {
+      if (!lightened && budgetFrames * 1000 / (now - budgetStart) < 40) {
+        lightened = true;
+        dprCap = 1;
+        layout();
+      }
+      budgetStart = now; budgetFrames = 0;
     }
 
     if (!drag) {
       velocity *= Math.pow(0.04, dt);
-      const idle = now - lastInput > 3500;
-      rotation += (velocity + (idle ? autoSpeed : 0)) * dt * (idle ? 1 : 1);
+      const idle = now - lastInput > 3500 && !hovered && !hoverMain;
+      rotation += (velocity + (idle && !reducedMotion ? autoSpeed : 0)) * dt;
     }
+    rotation %= Math.PI * 2;
     wall.rotation.y = rotation;
+    loadVisibleScreens(now);
 
     sampleTint(now);
     tint.lerp(tintTarget, 1 - Math.pow(0.02, dt));
     const lum = 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b;
     const peak = Math.max(tint.r, tint.g, tint.b, 1e-4);
-    const level = mainUniforms.fade.value * clamp(0.55 + lum * 2.4, 0.55, 1.35);
-    tintLight.setRGB(tint.r / peak * level, tint.g / peak * level, tint.b / peak * level);
-    boyUniforms.light.value.copy(tintLight).multiplyScalar(0.95);
+    const level = mainUniforms.fade.value * clamp(0.28 + lum * 1.6, 0.28, 0.9);
+    // The film supplies most of the rim, with the surrounding teal wall
+    // still present when a film contains neutral white light.
+    tintLight.setRGB(lerp(0.18, tint.r / peak, 0.78) * level,
+      lerp(0.65, tint.g / peak, 0.78) * level, lerp(0.6, tint.b / peak, 0.78) * level);
+    boyUniforms.light.value.copy(tintLight);
     haloUniforms.tint.value.copy(tintLight);
-    haloUniforms.strength.value = 0.035 + lum * 0.2;
+    haloUniforms.strength.value = Math.min(0.008, 0.0025 + lum * 0.0075);
     floorUniforms.tint.value.copy(tintLight);
     floorUniforms.camPos.value.copy(camera.position);
 
     mainUniforms.fade.value += (fadeTarget - mainUniforms.fade.value) * (1 - Math.pow(0.002, dt));
     // The screen takes the shape of the film: a tall frame for a vertical reel, never wider than 16:9.
     const shapeTarget = clamp(mainUniforms.videoAspect.value, 9 / 16, 16 / 9);
-    shape += (shapeTarget - shape) * (1 - Math.pow(0.004, dt));
+    shape += (shapeTarget - shape) * (reducedMotion ? 1 : 1 - Math.pow(0.004, dt));
     const sy = 1 + 0.32 * clamp((1 - shape) / (1 - 9 / 16), 0, 1); // a tall frame stands a little taller
     const sx = shape / (16 / 9) * sy;
     main.scale.set(mainBase * sx, mainBase * sy, 1);
+    // The lower edge remains above his head as a portrait film grows.
+    main.position.y = mainY + MAIN.height * mainBase * (sy - 1) / 2;
     mainUniforms.screenAspect.value = shape;
+    halo.position.copy(main.position).addScaledVector(new THREE.Vector3(0, 0, -1), 0.06);
+    halo.scale.set(mainBase * sx, mainBase * sy, 1);
     haloUniforms.rect.value.set(MAIN.width * sx, MAIN.height * sy);
 
     materials.forEach(material => {
@@ -601,7 +765,7 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
       u.bright.value += (target - u.bright.value) * (1 - Math.pow(0.01, dt));
     });
 
-    grainUniforms.time.value = (now / 1000) % 100;
+    grainUniforms.time.value = reducedMotion ? 0 : (now / 1000) % 100;
 
     renderer.clear();
     renderer.render(scene, camera);
@@ -610,27 +774,61 @@ export async function createVault({ canvas, data, reducedMotion, onPick, onHover
 
     frames++;
     if (!readySent && frames > 2 && mainUniforms.fade.value > 0.2) { readySent = true; onReady?.(); }
+    if (running && canPlay()) rafId = requestAnimationFrame(frame);
+    } catch (error) {
+      dispose();
+      onError?.(error);
+    }
   };
 
-  let held = false;
-  const stop = () => { running = false; mainVideo.pause(); boyVideo.pause(); };
-  const start = () => {
-    if (running) return;
-    running = true; last = performance.now();
-    if (mainVideo.src) play(mainVideo);
-    if (boyVideo.src) play(boyVideo);
-    requestAnimationFrame(frame);
+  const stop = () => {
+    running = false;
+    cancelAnimationFrame(rafId); rafId = 0;
+    mainVideo.pause(); boyVideo.pause();
+    if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+    drag = null; velocity = 0; setHover(null);
   };
-  document.addEventListener('visibilitychange', () => {
+  const start = () => {
+    if (running || !canPlay()) return;
+    running = true; last = performance.now();
+    budgetStart = last; budgetFrames = 0;
+    if (mainVideo.getAttribute('src') && !sourcePending) play(mainVideo);
+    if (boyVideo.getAttribute('src') && !reducedMotion) play(boyVideo);
+    rafId = requestAnimationFrame(frame);
+  };
+  listen(document, 'visibilitychange', () => {
     if (document.hidden) stop();
     else if (!held) start();
   });
   const pause = () => { held = true; stop(); };
-  const resume = () => { held = false; if (!document.hidden) start(); };
+  const resume = () => { held = false; start(); };
+  const setReducedMotion = value => {
+    if (disposed) return;
+    reducedMotion = Boolean(value);
+    velocity = 0;
+    if (reducedMotion) {
+      boyVideo.pause();
+      boyUniforms.map.value = boyStill;
+      boyUniforms.packed.value = 0;
+      grainUniforms.time.value = 0;
+    } else {
+      if (!boyVideo.getAttribute('src')) boyVideo.src = BOY.video;
+      play(boyVideo);
+    }
+  };
+  listen(canvas, 'webglcontextlost', event => {
+    event.preventDefault();
+    dispose();
+    onError?.(new Error('The WebGL context was lost'));
+  });
 
-  show({ ...data.reel, slug: null });
-  requestAnimationFrame(frame);
-  setTimeout(() => { if (!readySent) { readySent = true; onReady?.(); } }, 4000);
+  show(data.reel);
+  start();
+  readyTimer = setTimeout(() => { if (!disposed && !readySent) { readySent = true; onReady?.(); } }, 4000);
 
-  return { show: work => show(work), pause, resume, bySlug };
+  return { show, pause, resume, setReducedMotion, dispose, bySlug };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
 }

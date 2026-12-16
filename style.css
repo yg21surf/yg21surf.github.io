@@ -6,8 +6,9 @@
   --ink: #101010;
   /* The room's air: the near-black teal of the floor and fog in vault-scene.js. */
   --room: #050607;
-  --muted: #b8b8b8;
-  --veil: rgb(8 10 11 / 0.86);
+  --muted: #bdc5c4;
+  --veil: rgb(5 8 9 / 0.96);
+  --panel: #080c0d;
   --serif: "EB Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", serif;
   --sans: "Switzer", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
   --weight-regular: 400;
@@ -23,10 +24,13 @@
   --space-3: 1.5rem;
   --space-4: 2rem;
   --space-6: 3rem;
-  --edge-x: max(var(--space-3), env(safe-area-inset-left));
+  --edge-x: max(var(--space-3), env(safe-area-inset-left), env(safe-area-inset-right));
   --edge-top: max(var(--space-3), env(safe-area-inset-top));
   --edge-bottom: max(var(--space-3), env(safe-area-inset-bottom));
   --tap: 2.75rem;
+  --thumb-width: 5.5rem;
+  --thumb-height: 3.5rem;
+  --nav-clearance: calc(var(--tap) + var(--space-1));
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -157,9 +161,11 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  min-width: var(--tap);
+  justify-content: center;
   font-size: var(--text-body);
   font-weight: var(--weight-medium);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .drawers {
@@ -175,6 +181,7 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   left: 50%;
   bottom: var(--edge-bottom);
   width: min(32rem, 100% - 2 * var(--edge-x));
+  pointer-events: none;
   translate: -50% 0;
   text-align: center;
 }
@@ -190,28 +197,31 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.75rem;
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
   font-size: var(--text-meta);
+  line-height: 1.5;
 }
+
+.now-description:empty { display: none; }
 
 .now-description [lang="en"],
 .now-description time { color: var(--muted); }
 
 .now-sound {
   min-height: var(--tap);
-  margin-top: 0.125rem;
+  padding-inline: var(--space-2);
+  margin-top: var(--space-1);
+  pointer-events: auto;
   font-size: var(--text-meta);
   font-weight: var(--weight-medium);
 }
 
 .hint {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--edge-bottom) + 3.75rem);
-  translate: -50% 0;
+  margin-top: var(--space-1);
   color: var(--muted);
   font-size: var(--text-meta);
-  white-space: nowrap;
+  line-height: 1.5;
+  text-wrap: balance;
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.2s var(--ease);
@@ -219,6 +229,7 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
 
 .is-ready .hint { opacity: 1; }
 .is-ready .hint.is-gone { opacity: 0; }
+.has-work .hint { display: none; }
 
 .label {
   position: fixed;
@@ -233,9 +244,7 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
 
 .label.is-on { opacity: 1; }
 
-.is-loading .contact,
-.is-loading .now,
-.is-loading .drawers { opacity: 0; }
+.is-loading .now { opacity: 0; }
 
 .contact, .now, .drawers { transition: opacity 1.2s var(--ease) 0.4s; }
 
@@ -262,10 +271,10 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   border: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: 6rem;
+  scrollbar-color: #394241 var(--room);
   color: var(--paper);
   background: var(--veil);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
 }
 
 .drawer::backdrop { background: rgb(0 0 0 / 0.35); }
@@ -277,16 +286,22 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
 }
 
 .drawer-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin: calc(-1 * var(--edge-top)) calc(-1 * var(--edge-x)) var(--space-4);
+  padding: var(--edge-top) var(--edge-x) var(--space-1);
+  background: var(--panel);
 }
 
 .drawer-head h2 { font-size: var(--text-name); }
 
 .drawer-close {
+  min-width: var(--tap);
   min-height: var(--tap);
   font-size: var(--text-body);
   font-weight: var(--weight-medium);
@@ -305,19 +320,19 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
 
 .film {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: var(--thumb-width) minmax(0, 1fr);
   column-gap: var(--space-2);
   align-items: center;
   width: 100%;
-  padding-block: 0.375rem;
+  padding-block: var(--space-1);
 }
 
 .film img {
   grid-row: span 2;
-  width: 4.5rem;
-  height: 4.5rem;
-  object-fit: cover;
-  background: #111;
+  width: var(--thumb-width);
+  height: var(--thumb-height);
+  object-fit: contain;
+  background: var(--room);
 }
 
 .film-title {
@@ -333,7 +348,12 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   align-self: start;
   column-gap: 0.625rem;
   font-size: var(--text-meta);
+  line-height: 1.5;
 }
+
+.film[aria-current="true"] .film-title { color: var(--paper); font-weight: var(--weight-medium); }
+.library-status { margin-bottom: var(--space-2); color: var(--muted); }
+.library-retry { min-height: var(--tap); padding-inline: var(--space-1); }
 
 .film-description [lang="en"],
 .film-description time { color: var(--muted); }
@@ -376,57 +396,68 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
 }
 
 .profile-foot { margin-top: var(--space-4); color: var(--muted); }
+.profile-foot small { font-size: var(--text-meta); }
+.profile-contact a { overflow-wrap: anywhere; }
 
-/* ----- The player: a film with sound, over everything ----- */
+/* ----- The player: the close control stays above both film orientations ----- */
 .player {
   width: min(100% - 2 * var(--edge-x), 72rem);
   max-width: none;
-  max-height: none;
-  padding: 0;
+  max-height: calc(100dvh - 2 * var(--edge-top));
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border: 0;
   color: var(--paper);
-  background: #000;
+  background: var(--room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.player::backdrop { background: rgb(0 0 0 / 0.9); }
+.player::backdrop { background: rgb(0 0 0 / 0.94); }
+.player[open] { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.player-close {
+  justify-self: end;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.player-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  background: #000;
+}
 
 .player video {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100dvh - 9rem);
+  max-height: calc(100dvh - 15rem);
   aspect-ratio: var(--player-ratio, 16 / 9);
   object-fit: contain;
 }
 
 .player-caption {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--space-2);
-  padding: var(--space-2) 0 var(--space-1);
+  padding-top: var(--space-2);
   background: var(--room);
 }
 
-.player-title { font-family: var(--serif); font-size: var(--text-work); line-height: 1.1; }
-.player-description { grid-column: 1; margin-top: 0.25rem; }
+.player-title { font-family: var(--serif); font-size: var(--text-work); line-height: 1.2; }
+.player-description { margin-top: var(--space-1); }
 .player-description > span { display: block; }
 .player-description > [lang="en"] { color: var(--muted); font-size: var(--text-meta); }
 
-.player-close {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  min-height: var(--tap);
-  font-weight: var(--weight-medium);
-}
-
 /* ----- Without WebGL: the same films as a plain list ----- */
 .is-fallback { overflow: auto; }
-.is-fallback .vault { position: relative; inset: auto; min-height: 9rem; overflow: visible; }
+.is-fallback .vault { position: relative; inset: auto; min-height: 10rem; overflow: visible; }
 .is-fallback .vault-canvas,
 .is-fallback .hint,
 .is-fallback .now { display: none; }
-.is-fallback .drawers { display: none; }
+.is-fallback .drawers { left: var(--edge-x); bottom: 0; translate: none; }
+.is-fallback [data-open="library"] { display: none; }
 
 .fallback {
   padding: var(--space-4) var(--edge-x) var(--space-6);
@@ -454,26 +485,44 @@ time { font-variant-numeric: tabular-nums; text-autospace: no-autospace; }
   object-fit: cover;
 }
 
-.fallback-shelf .is-tall img { aspect-ratio: 9 / 16; }
+.fallback-shelf .is-tall img { object-fit: contain; background: #000; }
 
-.noscript { padding: var(--space-3); }
+.noscript { position: fixed; z-index: 1; inset: auto 0 0; padding: var(--space-3); background: var(--room); }
 
-/* ----- Phones ----- */
+/* ----- Phones: the film caption belongs to the floor, below the seated boy ----- */
 @media (max-width: 43.74rem) {
-  :root { --text-name: 1.5rem; }
+  :root { --text-name: 1.625rem; --edge-bottom: max(var(--space-2), env(safe-area-inset-bottom)); }
   .contact { gap: var(--space-2); }
   .contact .contact-mail { display: none; }
-  .hint { bottom: calc(var(--edge-bottom) + 6.25rem); }
-  .now { bottom: calc(var(--edge-bottom) + 2.5rem); }
-  .drawers { left: 50%; translate: -50% 0; gap: var(--space-4); }
+  .now { bottom: calc(var(--edge-bottom) + var(--nav-clearance)); }
+  .now-description { column-gap: var(--space-1); }
+  .now-sound { margin-top: 0; }
+  .drawers { bottom: var(--edge-bottom); gap: var(--space-4); }
   .player {
     width: 100%;
     height: 100dvh;
+    max-height: none;
     margin: 0;
+    padding: var(--edge-top) var(--edge-x) var(--edge-bottom);
   }
-  .player[open] { display: flex; flex-direction: column; justify-content: center; }
-  .player video { max-height: calc(100dvh - 8rem); }
-  .player-caption { padding-inline: var(--edge-x); }
+  .player[open] { grid-template-rows: var(--tap) minmax(0, 1fr) auto; gap: var(--space-2); }
+  .player-close { margin: 0; }
+  .player video { max-height: 100%; }
+  .player-caption { padding-top: 0; }
+}
+
+@media (max-width: 22rem) {
+  :root { --edge-x: max(var(--space-2), env(safe-area-inset-left), env(safe-area-inset-right)); --thumb-width: 4.5rem; --thumb-height: 3rem; }
+  .contact { right: var(--edge-x); gap: var(--space-1); }
+  .services { column-gap: var(--space-1); }
+}
+
+@media (max-height: 32rem) and (min-width: 43.75rem) {
+  .now { bottom: var(--space-2); }
+  .now-description { margin-top: 0; }
+  .now-sound { margin-top: 0; }
+  .player { max-height: calc(100dvh - var(--space-2)); padding-block: var(--space-1); }
+  .player video { max-height: calc(100dvh - 12rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
