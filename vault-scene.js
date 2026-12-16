@@ -131,7 +131,7 @@ const boyFragment = `
     // Light from the screen reaches his head, shoulders and knees, not the side of him near the floor.
     float facing = smoothstep(-0.15, 0.8, dot(outward, lightDir)) * smoothstep(0.42, 0.82, vUv.y);
     float form = min(dot(texture2D(map, vUv).rgb, vec3(0.2126, 0.7152, 0.0722)), 0.12);
-    vec3 lit = light * (edge * facing * 2.0 + form * 0.05) + ambient * 0.2;
+    vec3 lit = light * (edge * facing * 2.0 + form * 0.02) + ambient * 0.1;
     gl_FragColor = vec4(lit, 1.0);
     #include <colorspace_fragment>
     gl_FragColor = vec4(gl_FragColor.rgb * a, a);
